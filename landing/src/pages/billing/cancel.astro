@@ -1,0 +1,14 @@
+---
+import Shell from '../../layouts/Shell.astro';
+import Outcome from '../../components/Outcome.astro';
+import { ArrowTurnBackwardIcon } from '@hugeicons/core-free-icons';
+---
+
+<Shell title="Checkout cancelled — QueryFlow Studio" description="Nothing was charged.">
+	<Outcome
+		tone="quiet"
+		icon={ArrowTurnBackwardIcon}
+		title="Checkout cancelled"
+		body="Nothing was charged and your plan is unchanged. You can start again from the account panel whenever you like."
+	/>
+</Shell>

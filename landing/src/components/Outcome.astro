@@ -1,0 +1,102 @@
+---
+import Icon from './Icon.astro';
+import Mark from './Mark.astro';
+
+// The checkout return pages. Bachs sends the browser here after a hosted
+// checkout; the desktop app is already polling entitlements, so the page has
+// nothing to do but say what happened and send the person back to the app.
+interface Props {
+	tone: 'good' | 'quiet';
+	title: string;
+	body: string;
+	icon: Parameters<typeof Icon>[0]['icon'];
+}
+
+const { tone, title, body, icon } = Astro.props;
+---
+
+<main class="outcome" data-tone={tone}>
+	<a class="brand" href="/">
+		<Mark size={20} />
+		<span>QueryFlow Studio</span>
+	</a>
+
+	<div class="card">
+		<span class="badge"><Icon icon={icon} size={22} /></span>
+		<h1 class="display">{title}</h1>
+		<p class="lede">{body}</p>
+		<p class="next">You can close this tab and go back to QueryFlow Studio.</p>
+	</div>
+</main>
+
+<style>
+	.outcome {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		justify-content: center;
+		gap: 40px;
+		min-height: 100vh;
+		padding: 40px 22px;
+		text-align: center;
+	}
+
+	.brand {
+		display: flex;
+		align-items: center;
+		gap: 9px;
+		font-weight: 600;
+		font-size: 15px;
+		letter-spacing: -0.01em;
+		color: var(--ink-bright);
+	}
+
+	.card {
+		width: 100%;
+		max-width: 480px;
+		padding: 40px 32px 34px;
+		background: #0e0e11;
+		border: 1px solid var(--rule-strong);
+		border-radius: var(--radius-lg);
+		box-shadow: var(--lift);
+	}
+
+	/* The badge is the one thing that changes with the outcome: green for
+	   an upgrade because that is a state change on your account, neutral
+	   for a cancel because nothing changed. */
+	.badge {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		width: 48px;
+		height: 48px;
+		color: var(--ink-dim);
+		background: var(--raised);
+		border: 1px solid var(--rule-strong);
+		border-radius: 50%;
+	}
+
+	[data-tone='good'] .badge {
+		color: var(--live);
+		background: color-mix(in srgb, var(--live) 12%, transparent);
+		border-color: color-mix(in srgb, var(--live) 30%, transparent);
+	}
+
+	h1 {
+		margin-top: 22px;
+		font-size: 28px;
+	}
+
+	.lede {
+		margin-top: 12px;
+		font-size: 15px;
+	}
+
+	.next {
+		margin-top: 22px;
+		padding-top: 18px;
+		font-size: 13px;
+		color: var(--ink-faint);
+		border-top: var(--edge);
+	}
+</style>

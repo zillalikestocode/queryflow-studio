@@ -1,0 +1,4 @@
+allowBuilds:
+  # esbuild ships prebuilt binaries and its install script only selects the
+  # right one for the platform — Astro cannot build without it.
+  esbuild: true

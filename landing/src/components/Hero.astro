@@ -1,0 +1,771 @@
+---
+import Icon from './Icon.astro';
+import Mark from './Mark.astro';
+import {
+	AppleIcon,
+	ComputerIcon,
+	ComputerTerminal01Icon,
+	CopyIcon,
+	Database01Icon,
+	FlashIcon,
+	SparklesIcon,
+	Tick01Icon
+} from '@hugeicons/core-free-icons';
+
+// Same command as the "is damaged" fix in Get.astro — clears only the
+// quarantine flag rather than -cr's broader recursive strip, since that's
+// the one thing an unnotarized build actually needs.
+const XATTR_COMMAND = 'xattr -d com.apple.quarantine "/Applications/QueryFlow Studio.app"';
+
+// Real rows, real types. The hero is the product's own artifact rather than a
+// picture of it — a database client's most characteristic object is the grid,
+// and a screenshot would be a claim where a live grid is a demonstration.
+const columns = [
+	{ name: 'id', type: 'uuid', kind: 'text' },
+	{ name: 'email', type: 'varchar', kind: 'text' },
+	{ name: 'country', type: 'char(2)', kind: 'text' },
+	{ name: 'orders', type: 'int8', kind: 'number' },
+	{ name: 'spend', type: 'numeric', kind: 'number' },
+	{ name: 'created_at', type: 'timestamptz', kind: 'date' },
+	{ name: 'metadata', type: 'jsonb', kind: 'struct' }
+];
+
+const rows = [
+	['4f2a…c81', 'ada@lovelace.dev', 'GB', 412, '18,940.20', '2026-01-14', '{"tier":"gold"}'],
+	['9b7e…22d', 'grace@hopper.mil', 'US', 388, '17,210.00', '2026-01-19', '{"tier":"gold"}'],
+	['1c04…7fa', 'katherine@nasa.gov', 'US', 305, '12,880.75', '2026-02-02', '{"tier":"silver"}'],
+	['7d31…9e0', 'joan@bletchley.uk', 'GB', 291, '11,405.10', '2026-02-11', '{"tier":"silver"}'],
+	['e8a5…31b', 'annie@easley.gov', 'US', 240, '9,988.40', '2026-02-27', null],
+	['2f60…4ac', 'mary@jackson.gov', 'US', 198, '8,120.05', '2026-03-06', '{"tier":"bronze"}'],
+	['b143…8d2', 'dorothy@vaughan.gov', 'US', 176, '7,455.90', '2026-03-15', '{"tier":"bronze"}'],
+	['a077…5e9', 'evelyn@boyd.edu', 'CA', 143, '6,201.35', '2026-03-28', null],
+	['5c92…1f7', 'radia@perlman.net', 'US', 131, '5,840.00', '2026-04-02', '{"tier":"bronze"}'],
+	['3e18…6bb', 'barbara@liskov.edu', 'US', 118, '5,102.60', '2026-04-09', '{"tier":"bronze"}'],
+	['c6f4…0a3', 'margaret@hamilton.gov', 'US', 104, '4,776.15', '2026-04-17', null],
+	['8a25…d47', 'sophie@wilson.uk', 'GB', 92, '4,015.80', '2026-04-23', '{"tier":"bronze"}'],
+	['d391…b62', 'lynn@conway.edu', 'US', 77, '3,290.45', '2026-05-01', null],
+	['6b58…e14', 'carol@shaw.dev', 'US', 61, '2,744.90', '2026-05-08', '{"tier":"bronze"}'],
+	['f7c2…a95', 'jean@bartik.edu', 'US', 48, '2,110.25', '2026-05-14', null],
+	['0d47…3c8', 'adele@goldberg.edu', 'US', 39, '1,688.70', '2026-05-21', '{"tier":"bronze"}'],
+	['9e63…7d1', 'frances@allen.ibm', 'US', 27, '1,204.00', '2026-05-29', null],
+	['4a80…5f6', 'shafi@goldwasser.edu', 'IL', 19, '902.55', '2026-06-04', null],
+	['b2d9…8e3', 'anita@borg.org', 'US', 11, '540.10', '2026-06-12', '{"tier":"bronze"}']
+];
+---
+
+<header class="hero">
+	<nav class="bar">
+		<div class="bar-in">
+			<a class="brand" href="/">
+				<Mark size={20} class="logo" />
+				<span>QueryFlow Studio</span>
+			</a>
+			<div class="links">
+				<a href="#speed">Speed</a>
+				<a href="#boundary">Privacy</a>
+				<a href="#ask">AI</a>
+				<a class="btn small" href="#get">Download</a>
+			</div>
+		</div>
+	</nav>
+
+	<div class="opening">
+		<p class="kicker">A Postgres client with AI, for macOS, Windows and Linux</p>
+		<h1 class="display">
+			The database client you can ask questions.
+		</h1>
+		<p class="lede">
+			Ask for a query in plain English, have any statement explained, or get a table described
+			column by column. Native and offline-first, so the grid never waits — and before anything
+			is sent to a model, you see exactly what leaves your machine. The connection string never does.
+		</p>
+
+		<!-- The primary button is rewritten on the client for the visitor's
+		     platform; without JS it is the macOS build, and the second button
+		     always leads to the full list. -->
+		<div class="cta">
+			<a class="btn primary" id="primary-dl" href="#get" data-platform="mac-arm">
+				<span class="os mac"><Icon icon={AppleIcon} size={16} /></span>
+				<span class="os win" hidden><Icon icon={ComputerIcon} size={16} /></span>
+				<span class="os lin" hidden><Icon icon={ComputerTerminal01Icon} size={16} /></span>
+				<span id="primary-label">Download for macOS</span>
+			</a>
+			<a class="btn" href="#get">All downloads</a>
+		</div>
+
+		<p class="fine mono">Free, no account needed.</p>
+
+		<!-- Mac-only: the build isn't notarized, so Gatekeeper quarantines it on
+		     first launch. Shown unconditionally at build time, then hidden by
+		     the same script that detects platform for the download button — a
+		     Mac visitor sees it appear, everyone else never does. -->
+		<div class="quarantine" id="quarantine-note" hidden>
+			<p class="q-caption">
+				If macOS says the download is "unverified", one Terminal line fixes it:
+			</p>
+			<!-- Coloured the way the grid colours values: the quoted path is a
+			     string, so it takes the string colour. The palette comes from the
+			     data, not from decoration. -->
+			<div class="q-line">
+				<pre class="q-cmd mono" id="quarantine-cmd" aria-label={XATTR_COMMAND}><span class="q-prompt" aria-hidden="true">$ </span><span class="q-bin">xattr</span> <span class="q-arg">-d com.apple.quarantine</span> <span class="q-str">"/Applications/QueryFlow Studio.app"</span></pre>
+				<button type="button" class="q-copy mono" id="copy-quarantine">
+					<span class="icon-copy"><Icon icon={CopyIcon} size={12} /></span>
+					<span class="icon-tick" hidden><Icon icon={Tick01Icon} size={12} /></span>
+					<span class="q-copy-label">Copy</span>
+				</button>
+			</div>
+		</div>
+	</div>
+
+	<figure class="window" aria-label="A result grid from QueryFlow Studio">
+		<figcaption class="chrome mono">
+			<span class="lights" aria-hidden="true"><i></i><i></i><i></i></span>
+			<span class="path"><span class="dot"></span>commerce / public / customers</span>
+			<span class="took">
+				<Icon icon={FlashIcon} size={12} />
+				38 ms
+			</span>
+		</figcaption>
+
+		<div class="scroller">
+			<table id="grid">
+				<thead>
+					<tr>
+						<th class="rownum" scope="col"><span class="sr">Row</span></th>
+						{columns.map((c, i) => (
+							<th scope="col">
+								<button class="sort" data-col={i} type="button">
+									<span class="cname">{c.name}</span>
+									<span class="ctype">{c.type}</span>
+									<span class="arrow" aria-hidden="true"></span>
+								</button>
+							</th>
+						))}
+					</tr>
+				</thead>
+				<tbody>
+					{rows.map((row, r) => (
+						<tr style={`--stagger:${r * 45}ms`}>
+							<td class="rownum">{r + 1}</td>
+							{row.map((value, c) => (
+								<td class={`v ${value === null ? 'null' : columns[c].kind}`}>
+									{value === null ? 'null' : value}
+								</td>
+							))}
+						</tr>
+					))}
+				</tbody>
+			</table>
+		</div>
+
+		<figcaption class="foot mono">
+			<span><Icon icon={Database01Icon} size={12} /> 19 rows</span>
+			<span class="hint">Click a column to sort — this grid is live</span>
+		</figcaption>
+
+		<!-- The app's "Describe this table" output, in the app's own strip. AI is
+		     shown as an artifact in the window, not as a badge next to it. -->
+		<div class="insight">
+			<div class="insight-head mono">
+				<Icon icon={SparklesIcon} size={12} />
+				<span>Describe this table</span>
+				<span class="sent">Sent: 1 table, 7 columns, 0 rows</span>
+			</div>
+			<p class="insight-body">
+				One row per customer. <code>spend</code> is a lifetime total in the shop's currency and
+				moves only with <code>orders</code>; <code>metadata.tier</code> is derived from spend
+				rather than stored elsewhere, so the two never disagree. <code>created_at</code> is
+				the sign-up time, not the first order.
+			</p>
+		</div>
+	</figure>
+</header>
+
+<script>
+	import { detectPlatform, latestRelease, assetFor, label } from '../lib/release';
+
+	const primary = document.querySelector<HTMLAnchorElement>('#primary-dl');
+	const primaryLabel = document.querySelector<HTMLElement>('#primary-label');
+	const platform = detectPlatform();
+
+	if (primary && primaryLabel && platform) {
+		primary.dataset.platform = platform;
+		primaryLabel.textContent = `Download for ${label[platform]}`;
+		const icon = platform.startsWith('mac') ? 'mac' : platform === 'windows' ? 'win' : 'lin';
+		for (const el of primary.querySelectorAll<HTMLElement>('.os')) el.hidden = !el.classList.contains(icon);
+
+		latestRelease().then((rel) => {
+			const asset = rel && assetFor(rel, platform);
+			if (asset) primary.href = asset.browser_download_url;
+		});
+	}
+
+	if (platform?.startsWith('mac')) {
+		const note = document.querySelector<HTMLElement>('#quarantine-note');
+		if (note) note.hidden = false;
+	}
+
+	// The rendered line carries a "$ " prompt for the eye; the aria-label holds
+	// the bare command, so that is what goes to the clipboard.
+	const copyBtn = document.querySelector<HTMLButtonElement>('#copy-quarantine');
+	const cmd = document.querySelector<HTMLElement>('#quarantine-cmd');
+	const copyIcon = copyBtn?.querySelector<HTMLElement>('.icon-copy');
+	const tickIcon = copyBtn?.querySelector<HTMLElement>('.icon-tick');
+	const copyLabel = copyBtn?.querySelector<HTMLElement>('.q-copy-label');
+	let reset: ReturnType<typeof setTimeout> | undefined;
+	copyBtn?.addEventListener('click', async () => {
+		const text = cmd?.getAttribute('aria-label');
+		if (!text) return;
+		await navigator.clipboard.writeText(text);
+		copyBtn.dataset.done = '';
+		if (copyIcon) copyIcon.hidden = true;
+		if (tickIcon) tickIcon.hidden = false;
+		if (copyLabel) copyLabel.textContent = 'Copied';
+		clearTimeout(reset);
+		reset = setTimeout(() => {
+			delete copyBtn.dataset.done;
+			if (copyIcon) copyIcon.hidden = false;
+			if (tickIcon) tickIcon.hidden = true;
+			if (copyLabel) copyLabel.textContent = 'Copy';
+		}, 1600);
+	});
+
+	// The grid sorts for real. A landing page that shows a grid and does not let
+	// you touch it is a screenshot with extra steps.
+	const table = document.querySelector<HTMLTableElement>('#grid');
+	if (table) {
+		const body = table.tBodies[0];
+		const numeric = new Set([3, 4]);
+		let active = -1;
+		let ascending = true;
+
+		const value = (row: HTMLTableRowElement, col: number) =>
+			row.cells[col + 1]?.textContent?.trim() ?? '';
+
+		for (const button of table.querySelectorAll<HTMLButtonElement>('.sort')) {
+			button.addEventListener('click', () => {
+				const col = Number(button.dataset.col);
+				ascending = active === col ? !ascending : true;
+				active = col;
+
+				for (const other of table.querySelectorAll('.sort')) {
+					other.removeAttribute('data-dir');
+				}
+				button.dataset.dir = ascending ? 'up' : 'down';
+
+				const rows = [...body.rows];
+				rows.sort((a, b) => {
+					const x = value(a, col);
+					const y = value(b, col);
+					if (numeric.has(col)) {
+						const n = Number(x.replace(/,/g, '')) - Number(y.replace(/,/g, ''));
+						return ascending ? n : -n;
+					}
+					return ascending ? x.localeCompare(y) : y.localeCompare(x);
+				});
+
+				rows.forEach((row, i) => {
+					row.style.setProperty('--stagger', '0ms');
+					row.cells[0].textContent = String(i + 1);
+					body.append(row);
+				});
+			});
+		}
+	}
+</script>
+
+<style>
+	.hero {
+		position: relative;
+		padding-bottom: 96px;
+	}
+
+	/* Sticky, blurred, and only faintly bordered — the bar should feel like
+	   it floats over the page rather than capping it. */
+	.bar {
+		position: sticky;
+		top: 0;
+		z-index: 10;
+		background: color-mix(in srgb, var(--void) 72%, transparent);
+		backdrop-filter: blur(14px);
+		-webkit-backdrop-filter: blur(14px);
+		border-bottom: 1px solid var(--rule-soft);
+	}
+
+	.bar-in {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 20px;
+		max-width: var(--wrap);
+		margin: 0 auto;
+		padding: 0 22px;
+		height: 60px;
+	}
+
+	.brand {
+		display: flex;
+		align-items: center;
+		gap: 9px;
+		font-weight: 600;
+		font-size: 15px;
+		letter-spacing: -0.01em;
+		color: var(--ink-bright);
+	}
+
+	.links {
+		display: flex;
+		align-items: center;
+		gap: 2px;
+		font-size: 13.5px;
+	}
+
+	.links a:not(.btn) {
+		padding: 7px 12px;
+		color: var(--ink-dim);
+		border-radius: var(--radius-sm);
+		transition: color var(--tick), background var(--tick);
+	}
+
+	.links a:not(.btn):hover {
+		color: var(--ink-bright);
+		background: var(--raised);
+	}
+
+	.btn.small {
+		height: 32px;
+		padding: 0 13px;
+		margin-left: 10px;
+		font-size: 13px;
+	}
+
+	.opening {
+		max-width: 760px;
+		margin: 0 auto;
+		padding: 104px 22px 56px;
+		text-align: center;
+	}
+
+	h1 {
+		max-width: 18ch;
+		margin: 16px auto 0;
+		font-family: var(--headline);
+		font-size: clamp(40px, 6.2vw, 72px);
+		font-weight: 600;
+		font-variation-settings: 'opsz' 96, 'wdth' 92;
+		letter-spacing: -0.035em;
+		line-height: 1;
+	}
+
+	.opening .lede {
+		max-width: 58ch;
+		margin: 22px auto 0;
+		font-size: 17px;
+	}
+
+	.cta {
+		display: flex;
+		justify-content: center;
+		flex-wrap: wrap;
+		gap: 10px;
+		margin-top: 34px;
+	}
+
+	.fine {
+		margin-top: 18px;
+		font-size: 12px;
+		color: var(--ink-faint);
+	}
+
+	/* ── The quarantine line ──────────────────────────────────────────
+	   A shell command in its honest form: a terminal line, built from the
+	   same materials as the window (void, edge, mono) and no accent colour of
+	   its own — it is an instruction, not a feature. Left-aligned inside a
+	   block that is centred as a whole, so the caption and the command share
+	   one left edge the way they would in a terminal. */
+	.quarantine {
+		width: fit-content;
+		max-width: 100%;
+		margin: 28px auto 0;
+		text-align: left;
+		animation: settle 360ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+	}
+
+	@keyframes settle {
+		from {
+			opacity: 0;
+			transform: translateY(4px);
+		}
+	}
+
+	.q-caption {
+		margin: 0 0 8px 1px;
+		font-size: 12.5px;
+    text-align: center;
+		color: var(--ink-dim);
+	}
+
+	.q-line {
+		display: flex;
+		align-items: stretch;
+		max-width: 100%;
+		background: var(--void);
+		border: var(--edge);
+		border-radius: var(--radius-sm);
+		box-shadow: 0 1px 0 rgb(255 255 255 / 4%) inset;
+		overflow: hidden;
+	}
+
+	/* The command never wraps — a path broken across lines is a path
+	   mistyped. On narrow screens the line scrolls instead. */
+	.q-cmd {
+		flex: 1;
+		/* Flex items default to min-width: auto, which for unwrappable text is
+		   the full line — the item could never shrink and would push the whole
+		   block off a phone screen. Zero lets it shrink and scroll instead. */
+		min-width: 0;
+		margin: 0;
+		padding: 10px 14px;
+		font-size: 12.5px;
+		line-height: 1;
+		white-space: pre;
+		overflow-x: auto;
+		color: var(--ink);
+	}
+
+	.q-prompt {
+		color: var(--ink-faint);
+		user-select: none;
+	}
+
+	.q-bin {
+		color: var(--ink-bright);
+	}
+
+	.q-arg {
+		color: var(--ink-dim);
+	}
+
+	.q-str {
+		color: var(--t-text);
+	}
+
+	.q-copy {
+		display: flex;
+		align-items: center;
+		gap: 6px;
+		flex: none;
+		padding: 0 12px;
+		font-size: 11.5px;
+		color: var(--ink-dim);
+		border-left: var(--edge);
+		transition: color var(--tick), background var(--tick);
+	}
+
+	.q-copy:hover {
+		color: var(--ink-bright);
+		background: var(--raised);
+	}
+
+	.q-copy:focus-visible {
+		outline: 2px solid var(--live);
+		outline-offset: -2px;
+	}
+
+	.q-copy[data-done] {
+		color: var(--live);
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.quarantine {
+			animation: none;
+		}
+	}
+
+	/* ── The window ───────────────────────────────────────────────────
+	   The app's own grid inside an app-shaped frame, lifted off the page by
+	   the shadow and lit from above by the body glow. The one place the page
+	   spends its depth. */
+	.window {
+		position: relative;
+		display: flex;
+		flex-direction: column;
+		width: calc(100% - 44px);
+		max-width: var(--wrap);
+		height: 540px;
+		margin: 0 auto;
+		background: #0e0e11;
+		border: 1px solid var(--rule-strong);
+		border-radius: var(--radius-lg);
+		box-shadow: var(--lift);
+		overflow: hidden;
+	}
+
+	.chrome,
+	.foot {
+		display: flex;
+		align-items: center;
+		gap: 12px;
+		height: 40px;
+		flex: none;
+		padding: 0 14px;
+		font-size: 12px;
+		color: var(--ink-faint);
+	}
+
+	.chrome {
+		background: var(--panel);
+		border-bottom: var(--edge);
+	}
+
+	.foot {
+		justify-content: space-between;
+		border-top: var(--edge);
+	}
+
+	.insight {
+		flex: none;
+		padding: 12px 14px 13px;
+		background: color-mix(in srgb, var(--live) 4%, transparent);
+		border-top: 1px solid color-mix(in srgb, var(--live) 22%, transparent);
+	}
+
+	.insight-head {
+		display: flex;
+		align-items: center;
+		gap: 8px;
+		font-size: 11.5px;
+		color: var(--live);
+	}
+
+	.sent {
+		margin-left: auto;
+		color: var(--ink-faint);
+	}
+
+	.insight-body {
+		max-width: 72ch;
+		margin: 7px 0 0;
+		font-size: 13px;
+		line-height: 1.55;
+		color: var(--ink-dim);
+	}
+
+	.insight-body code {
+		font-family: var(--mono);
+		font-size: 12px;
+		color: var(--t-text);
+	}
+
+	.foot span {
+		display: flex;
+		align-items: center;
+		gap: 7px;
+	}
+
+	.lights {
+		display: flex;
+		gap: 6px;
+		margin-right: 6px;
+	}
+
+	.lights i {
+		width: 10px;
+		height: 10px;
+		border-radius: 50%;
+		background: var(--raised);
+		border: 1px solid var(--rule-strong);
+	}
+
+	.dot {
+		width: 6px;
+		height: 6px;
+		margin-right: 8px;
+		border-radius: 50%;
+		background: var(--live);
+		box-shadow: 0 0 8px color-mix(in srgb, var(--live) 70%, transparent);
+	}
+
+	.path {
+		display: flex;
+		align-items: center;
+		flex: 1;
+		color: var(--ink-dim);
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+
+	.took {
+		display: flex;
+		align-items: center;
+		gap: 6px;
+		color: var(--live);
+		font-variant-numeric: tabular-nums;
+	}
+
+	.scroller {
+		position: relative;
+		flex: 1;
+		overflow: auto;
+	}
+
+	table {
+		width: 100%;
+		border-collapse: collapse;
+		font-family: var(--mono);
+		font-size: 12.5px;
+	}
+
+	th {
+		position: sticky;
+		top: 0;
+		z-index: 1;
+		padding: 0;
+		text-align: left;
+		background: #131317;
+		border-bottom: var(--edge);
+		white-space: nowrap;
+	}
+
+	.sort {
+		display: flex;
+		align-items: baseline;
+		gap: 8px;
+		width: 100%;
+		padding: 9px 14px;
+		text-align: left;
+		transition: background var(--tick);
+	}
+
+	.sort:hover {
+		background: var(--raised);
+	}
+
+	.cname {
+		font-size: 12.5px;
+		font-weight: 500;
+		color: var(--ink-bright);
+	}
+
+	.ctype {
+		font-size: 10.5px;
+		color: var(--ink-faint);
+	}
+
+	/* The arrow only exists once a column is sorted, so the header row is not a
+	   line of decoration waiting to be used. */
+	.arrow {
+		margin-left: auto;
+		width: 7px;
+		color: var(--live);
+	}
+
+	.sort[data-dir='up'] .arrow::after {
+		content: '↑';
+	}
+
+	.sort[data-dir='down'] .arrow::after {
+		content: '↓';
+	}
+
+	tbody tr {
+		border-bottom: 1px solid var(--rule-soft);
+		animation: deal 460ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+		animation-delay: var(--stagger, 0ms);
+	}
+
+	@keyframes deal {
+		from {
+			opacity: 0;
+			transform: translateY(7px);
+		}
+	}
+
+	tbody tr:hover {
+		background: var(--panel);
+	}
+
+	td {
+		padding: 7px 14px;
+		white-space: nowrap;
+	}
+
+	.rownum {
+		width: 38px;
+		padding-right: 0;
+		text-align: right;
+		color: var(--ink-faint);
+		border-right: 1px solid var(--rule-soft);
+		font-variant-numeric: tabular-nums;
+		user-select: none;
+	}
+
+	th.rownum {
+		background: #131317;
+	}
+
+	/* Values are coloured by type, exactly as the application colours them.
+	   This is the page's palette: it comes from the data, not from decoration. */
+	.v.text {
+		color: var(--t-text);
+	}
+
+	.v.number {
+		color: var(--t-number);
+		text-align: right;
+		font-variant-numeric: tabular-nums;
+	}
+
+	.v.date {
+		color: var(--t-date);
+	}
+
+	.v.struct {
+		color: var(--t-struct);
+	}
+
+	.v.null {
+		color: var(--t-null);
+		font-style: italic;
+	}
+
+	.hint {
+		color: var(--ink-faint);
+	}
+
+	.sr {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		overflow: hidden;
+		clip-path: inset(50%);
+	}
+
+	@media (max-width: 720px) {
+		.links a:not(.btn) {
+			display: none;
+		}
+
+		.opening {
+			padding: 64px 16px 40px;
+		}
+
+		.window {
+			width: calc(100% - 32px);
+			height: 380px;
+		}
+
+		.hint {
+			display: none;
+		}
+
+		/* Nobody types this on a phone; showing the whole line beats hiding
+		   half of it behind a scroll nobody will find. */
+		.q-cmd {
+			white-space: pre-wrap;
+			line-height: 1.55;
+			padding: 8px 12px;
+		}
+	}
+</style>

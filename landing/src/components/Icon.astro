@@ -1,0 +1,45 @@
+---
+// HugeIcons renders from plain arrays, so no framework runtime is needed —
+// the SVG is built at compile time and ships as markup.
+interface Props {
+	icon: readonly (readonly [string, Record<string, string | number>])[];
+	size?: number;
+	stroke?: number;
+	class?: string;
+}
+
+const { icon, size = 18, stroke = 1.6, class: className = '' } = Astro.props;
+---
+
+<svg
+	xmlns="http://www.w3.org/2000/svg"
+	viewBox="0 0 24 24"
+	width={size}
+	height={size}
+	fill="none"
+	stroke="currentColor"
+	stroke-width={stroke}
+	stroke-linecap="round"
+	stroke-linejoin="round"
+	class={className}
+	aria-hidden="true"
+>
+	{icon.map(([tag, attrs]) => {
+		const props = { ...attrs } as Record<string, string | number>;
+		if (tag === 'path') return <path {...props} />;
+		if (tag === 'circle') return <circle {...props} />;
+		if (tag === 'rect') return <rect {...props} />;
+		if (tag === 'line') return <line {...props} />;
+		if (tag === 'ellipse') return <ellipse {...props} />;
+		if (tag === 'polyline') return <polyline {...props} />;
+		if (tag === 'polygon') return <polygon {...props} />;
+		return null;
+	})}
+</svg>
+
+<style>
+	svg {
+		flex: none;
+		display: block;
+	}
+</style>

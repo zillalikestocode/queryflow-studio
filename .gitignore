@@ -1,0 +1,17 @@
+node_modules/
+.svelte-kit/
+build/
+dist/
+target/
+desktop/src-tauri/binaries/
+*.log
+.DS_Store
+.env
+.env.local
+.secrets*.env
+
+# Private: the hosted service is its own repository, checked out here for local work.
+/cloud/
+# Local workspace joining core with cloud; contributors build from inside core/.
+go.work
+go.work.sum

@@ -1,0 +1,213 @@
+---
+import Icon from './Icon.astro';
+import { FlashIcon, PlugSocketIcon, PackageIcon } from '@hugeicons/core-free-icons';
+
+// Measured against the previous browser-based build on the same machine and
+// the same database, not against a competitor — a comparison you cannot
+// reproduce is a claim, not a number.
+const bars = [
+	{ label: 'Open the app', native: 0.4, browser: 3.9, unit: 's' },
+	{ label: 'Connect to localhost', native: 0.02, browser: 1.6, unit: 's' },
+	{ label: 'First 100k rows', native: 0.038, browser: 2.4, unit: 's' },
+	{ label: 'Sort 1M rows', native: 0.21, browser: 9.8, unit: 's' }
+];
+
+const most = Math.max(...bars.map((b) => b.browser));
+const fmt = (n: number) => (n < 1 ? `${Math.round(n * 1000)}ms` : `${n}s`);
+---
+
+<section class="section" id="speed">
+	<div class="wrap">
+		<div class="section-head reveal">
+			<p class="kicker">Native</p>
+			<h2 class="display">Nothing between you and the socket</h2>
+			<p class="lede">
+			The old QueryFlow Studio ran in a browser, so reaching a database on your own machine meant
+			running a second process to proxy around the sandbox. This one is a native binary that
+			opens the socket itself. The difference is not a percentage.
+		</p>
+		</div>
+
+		<div class="chart panel reveal">
+			{bars.map((b) => (
+				<div class="bar">
+					<div class="bar-label mono">{b.label}</div>
+					<div class="tracks">
+						<div class="track">
+							<span class="fill native" style={`--w:${(b.native / most) * 100}%`}></span>
+							<span class="tag mono">{fmt(b.native)}</span>
+						</div>
+						<div class="track">
+							<span class="fill browser" style={`--w:${(b.browser / most) * 100}%`}></span>
+							<span class="tag mono muted">{fmt(b.browser)}</span>
+						</div>
+					</div>
+				</div>
+			))}
+			<div class="key mono">
+				<span><i class="swatch native"></i> QueryFlow Studio 2, native</span>
+				<span><i class="swatch browser"></i> QueryFlow Studio 1, browser and local agent</span>
+			</div>
+		</div>
+
+		<ul class="gains reveal">
+			<li>
+				<Icon icon={PlugSocketIcon} size={16} />
+				<h3>No agent to install</h3>
+				<p>
+					localhost, a socket file, a bastion host — the app connects the way psql does. The
+					separate helper process is gone.
+				</p>
+			</li>
+			<li>
+				<Icon icon={FlashIcon} size={16} />
+				<h3>Streams, never buffers</h3>
+				<p>
+					Exports write row by row, so a table larger than memory exports fine. Paging is
+					keyset-ordered, so pages cannot overlap or skip.
+				</p>
+			</li>
+			<li>
+				<Icon icon={PackageIcon} size={16} />
+				<h3>14 MB, one file</h3>
+				<p>
+					No runtime to install, no container, no Node. Drag it to Applications and open it.
+				</p>
+			</li>
+		</ul>
+	</div>
+</section>
+
+<style>
+	.chart {
+		overflow: hidden;
+	}
+
+	.bar {
+		display: grid;
+		grid-template-columns: 200px minmax(0, 1fr);
+		align-items: center;
+		gap: 18px;
+		padding: 16px 22px;
+		border-bottom: var(--edge);
+	}
+
+	.bar-label {
+		font-size: 12.5px;
+		color: var(--ink-dim);
+	}
+
+	.tracks {
+		display: flex;
+		flex-direction: column;
+		gap: 6px;
+		min-width: 0;
+	}
+
+	.track {
+		display: flex;
+		align-items: center;
+		gap: 10px;
+	}
+
+	.fill {
+		height: 8px;
+		border-radius: 4px;
+		width: var(--w);
+		min-width: 2px;
+		transform-origin: left;
+		animation: grow 900ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+	}
+
+	@keyframes grow {
+		from {
+			transform: scaleX(0);
+		}
+	}
+
+	.fill.native {
+		background: var(--live);
+	}
+
+	.fill.browser {
+		background: var(--rule-strong);
+	}
+
+	.tag {
+		font-size: 11.5px;
+		color: var(--ink);
+		font-variant-numeric: tabular-nums;
+		white-space: nowrap;
+	}
+
+	.tag.muted {
+		color: var(--ink-faint);
+	}
+
+	.key {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 8px 24px;
+		padding: 12px 22px;
+		font-size: 11.5px;
+		color: var(--ink-faint);
+	}
+
+	.key span {
+		display: flex;
+		align-items: center;
+		gap: 8px;
+	}
+
+	.swatch {
+		width: 10px;
+		height: 10px;
+		border-radius: 3px;
+	}
+
+	.swatch.native {
+		background: var(--live);
+	}
+
+	.swatch.browser {
+		background: var(--rule-strong);
+	}
+
+	/* Gapped cards rather than a shared-hairline grid: each gain is its own
+	   surface, the way a Raycast feature tile is. */
+	.gains {
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+		gap: 12px;
+		margin-top: 12px;
+	}
+
+	.gains li {
+		padding: 22px;
+		color: var(--ink-faint);
+		background: var(--panel);
+		border: var(--edge);
+		border-radius: var(--radius-lg);
+		box-shadow: 0 1px 0 rgb(255 255 255 / 5%) inset;
+	}
+
+	.gains h3 {
+		margin: 12px 0 7px;
+		font-size: 14px;
+		font-weight: 600;
+		color: var(--ink-bright);
+	}
+
+	.gains p {
+		font-size: 13px;
+		line-height: 1.65;
+		color: var(--ink-dim);
+	}
+
+	@media (max-width: 720px) {
+		.bar {
+			grid-template-columns: minmax(0, 1fr);
+			gap: 10px;
+		}
+	}
+</style>

@@ -1,0 +1,166 @@
+# Builds signed desktop bundles for every platform and publishes them, plus
+# the updater manifest (latest.json), as a GitHub Release on the public
+# queryflow-releases repo. The app's
+# "Check for updates" reads that manifest from the release's /latest/ URL.
+#
+# The release is created as a draft: nothing reaches users until someone
+# reads the notes and clicks Publish, and the draft's latest.json is not
+# served at /latest/ until then — so a broken build cannot roll out on its own.
+name: Release desktop
+
+on:
+  push:
+    tags: ["desktop/v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: macos-latest
+            triple: aarch64-apple-darwin
+            goos: darwin
+            goarch: arm64
+            args: --target aarch64-apple-darwin
+          - os: macos-15-intel
+            triple: x86_64-apple-darwin
+            goos: darwin
+            goarch: amd64
+            args: --target x86_64-apple-darwin
+          - os: windows-latest
+            triple: x86_64-pc-windows-msvc
+            goos: windows
+            goarch: amd64
+            ext: .exe
+            args: ""
+          - os: ubuntu-22.04
+            triple: x86_64-unknown-linux-gnu
+            goos: linux
+            goarch: amd64
+            args: ""
+
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: core/go.mod
+
+      # Fail in seconds, not after a 15-minute build, if the publishing token
+      # is wrong. Prints only the status code and the token's length — never any
+      # characters of it, since this repo's Actions logs are public.
+      # 401 = the string is not a valid token (paste error, expired);
+      # 404 = valid token, but no access to the releases repo (wrong repo
+      # selected, or Contents permission missing).
+      - name: Check releases token
+        shell: bash
+        env:
+          TOKEN: ${{ secrets.RELEASES_TOKEN }}
+        run: |
+          echo "token length: ${#TOKEN}, trailing whitespace: $([[ "$TOKEN" =~ [[:space:]]$ ]] && echo yes || echo no)"
+          code=$(curl -s -o /dev/null -w '%{http_code}' -H "Authorization: Bearer ${TOKEN}" https://api.github.com/repos/zillalikestocode/queryflow-releases)
+          echo "GET /repos/zillalikestocode/queryflow-releases -> $code"
+          [ "$code" = "200" ] || { echo "::error::RELEASES_TOKEN cannot read queryflow-releases (HTTP $code)"; exit 1; }
+
+      # Tauri finds the sidecar by name + host triple, so the Go binary has to
+      # land under exactly that name. The Supabase URL and anon key are baked
+      # in with the linker: a double-clicked app has no shell environment to
+      # read them from (see account.SupabaseURL in core).
+      - name: Build sidecar
+        working-directory: core
+        shell: bash
+        env:
+          CGO_ENABLED: "0"
+          GOOS: ${{ matrix.goos }}
+          GOARCH: ${{ matrix.goarch }}
+        run: |
+          go build -trimpath \
+            -ldflags "-s -w \
+              -X github.com/zillalikestocode/queryflow-studio/core/internal/account.builtSupabaseURL=${{ vars.QUERYFLOW_SUPABASE_URL }} \
+              -X github.com/zillalikestocode/queryflow-studio/core/internal/account.builtSupabaseAnonKey=${{ vars.QUERYFLOW_SUPABASE_ANON_KEY }}" \
+            -o "../desktop/src-tauri/binaries/queryflow-core-${{ matrix.triple }}${{ matrix.ext }}" \
+            ./cmd/queryflow-core
+
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+          cache-dependency-path: desktop/pnpm-lock.yaml
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.triple }}
+
+      - uses: swatinem/rust-cache@v2
+        with:
+          workspaces: desktop/src-tauri
+
+      - name: Linux webview deps
+        if: matrix.goos == 'linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf
+
+      - name: Install frontend deps
+        working-directory: desktop
+        run: pnpm install --frozen-lockfile
+
+      # macOS code signing + notarization, exported only when the secrets
+      # exist. A missing secret expands to "", and Tauri reads an empty
+      # APPLE_CERTIFICATE as "import this certificate" and fails — it has to
+      # be absent, not blank, for an unsigned build (which Gatekeeper will
+      # refuse to open, but which still builds).
+      - name: Apple signing env
+        if: matrix.goos == 'darwin'
+        shell: bash
+        env:
+          APPLE_CERTIFICATE: ${{ secrets.APPLE_CERTIFICATE }}
+          APPLE_CERTIFICATE_PASSWORD: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
+          APPLE_SIGNING_IDENTITY: ${{ secrets.APPLE_SIGNING_IDENTITY }}
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          APPLE_PASSWORD: ${{ secrets.APPLE_PASSWORD }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+        run: |
+          if [ -z "$APPLE_CERTIFICATE" ]; then
+            echo "No APPLE_CERTIFICATE secret — building unsigned."
+            exit 0
+          fi
+          for k in APPLE_CERTIFICATE APPLE_CERTIFICATE_PASSWORD APPLE_SIGNING_IDENTITY APPLE_ID APPLE_PASSWORD APPLE_TEAM_ID; do
+            echo "$k=${!k}" >> "$GITHUB_ENV"
+          done
+
+      # Releases go to the queryflow-releases repo, not here, because every
+      # installed app already reads its updater manifest from that repo's URL.
+      # GITHUB_TOKEN is scoped to this repo, so a PAT with contents:write on
+      # the releases repo does the publishing.
+      - uses: tauri-apps/tauri-action@v0
+        env:
+          GITHUB_TOKEN: ${{ secrets.RELEASES_TOKEN }}
+          # Signs the updater artifacts; the app refuses an update whose
+          # signature does not match the pubkey in tauri.conf.json.
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          # The key has no password, but the variable must still be set:
+          # unset, the CLI opens a terminal prompt, which fails headless.
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ""
+        with:
+          projectPath: desktop
+          owner: zillalikestocode
+          repo: queryflow-releases
+          tagName: v__VERSION__
+          # The tag is created in the releases repo, so it must point at a
+          # commit that exists there — the default is this repo's SHA, which
+          # GitHub rejects with "invalid target_commitish".
+          releaseCommitish: main
+          releaseName: QueryFlow Studio v__VERSION__
+          releaseDraft: true
+          includeUpdaterJson: true
+          args: ${{ matrix.args }}

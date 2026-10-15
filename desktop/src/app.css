@@ -1,0 +1,309 @@
+@import "@fontsource-variable/geist-mono";
+@import "@fontsource-variable/archivo";
+
+:root {
+  --base: #131316;
+  --panel: #191a1d;
+  --surface: #1e1f23;
+  --stripe: #1a1b1f;
+  --raised: #26272c;
+  /* Rules are translucent white rather than picked greys, so one value sits
+	   correctly on every surface — a hairline over --raised reads the same
+	   as one over --base. */
+  --rule: rgb(255 255 255 / 8%);
+  --rule-soft: rgb(255 255 255 / 5%);
+  --rule-strong: rgb(255 255 255 / 14%);
+
+  --ink: #dcdce2;
+  --ink-bright: #f2f2f5;
+  --ink-dim: #9b9ba5;
+  --ink-faint: #71717c;
+
+  --live: #3fe0a0;
+  --alert: #f2555a;
+  --caution: #e8b84b;
+
+  /* Depth comes from surface steps and shadows on things that float, not
+	   from inset highlights: a highlight on every panel made the whole window
+	   look bevelled. Two shadows each — a tight one for contact, a soft one
+	   for lift — so a popover reads as sitting on the page, not painted on it. */
+  --shadow-pop: 0 1px 2px rgb(0 0 0 / 50%), 0 10px 28px rgb(0 0 0 / 40%);
+  --shadow-modal: 0 1px 2px rgb(0 0 0 / 60%), 0 28px 72px rgb(0 0 0 / 55%);
+
+  /* One radius per level of hierarchy rather than one for everything:
+	   controls sit inside panels sit inside dialogs, and the eye expects the
+	   outer thing to be rounder. */
+  --radius-sm: 5px;
+  --radius: 8px;
+  --radius-lg: 12px;
+
+  /* Primary actions are a light fill on the dark base. Green stays for
+	   state (live, connected, saved) so a button never competes with a
+	   status light for the same meaning. */
+  --primary: var(--ink-bright);
+  --on-primary: var(--base);
+
+  /* Green means live, connected, yours. A second, cooler accent carries
+	   structure and information so green is not asked to mean everything. */
+  --info: #7fb3d5;
+
+  --t-text: #9fc98a;
+  --t-number: #e2705f;
+  --t-date: #dd8fc4;
+  --t-bool: #e0a458;
+  --t-struct: #7fb3d5;
+  --t-null: #6b6b76;
+
+  --mono: "Geist Mono Variable", ui-monospace, SFMono-Regular, monospace;
+  --sans: "Archivo Variable", system-ui, -apple-system, sans-serif;
+
+  --rail: 40px;
+  --titlebar-inset: 0px;
+  --row: 27px;
+  --gutter: 46px;
+
+  --tick: 120ms;
+
+  --icon: 15px;
+  --icon-sm: 13px;
+}
+
+/* macOS overlays the traffic lights on the content, so the sidebar's first
+   40px must leave room for them. Set only inside Tauri on a Mac — nowhere
+   else has lights to clear. */
+:root[data-traffic-lights="true"] {
+  --titlebar-inset: 72px;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  background: var(--base);
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: 13px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  overflow: hidden;
+}
+
+button,
+input,
+textarea,
+select {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: none;
+}
+
+button {
+  cursor: pointer;
+}
+
+/* A ring outside the element, not a border drawn over it, so focus is
+   visible on a filled button and a hairline input alike. */
+:focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--live) 70%, transparent);
+  outline-offset: 1px;
+}
+
+::selection {
+  background: color-mix(in srgb, var(--live) 26%, transparent);
+  color: var(--ink-bright);
+}
+
+::-webkit-scrollbar {
+  width: 11px;
+  height: 11px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #34353b;
+  border: 3px solid transparent;
+  border-radius: 99px;
+  background-clip: content-box;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #43444b;
+  background-clip: content-box;
+}
+
+.eyebrow {
+  font-family: var(--sans);
+  font-size: 11.5px;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  color: var(--ink-faint);
+}
+
+.mono {
+  font-family: var(--mono);
+}
+
+.ordinal {
+  width: var(--gutter);
+  flex: none;
+  padding-right: 12px;
+  font-family: var(--mono);
+  text-align: right;
+  color: var(--ink-faint);
+  font-variant-numeric: tabular-nums;
+  user-select: none;
+}
+
+.glyph {
+  display: inline-block;
+  /* width: 14px; */
+  flex: none;
+  font-family: var(--mono);
+  font-size: 11px;
+  text-align: center;
+  opacity: 0.7;
+}
+
+.t-text {
+  color: var(--t-text);
+}
+.t-number {
+  color: var(--t-number);
+}
+.t-date {
+  color: var(--t-date);
+}
+.t-bool {
+  color: var(--t-bool);
+}
+.t-struct {
+  color: var(--t-struct);
+}
+.t-other {
+  color: var(--ink);
+}
+.t-null {
+  color: var(--t-null);
+  font-style: italic;
+}
+
+/* Shared controls. Components add layout on top; the look lives here once. */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  height: 30px;
+  padding: 0 12px;
+  font-size: 12.5px;
+  font-weight: 500;
+  white-space: nowrap;
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-sm);
+  transition:
+    color var(--tick),
+    background var(--tick),
+    border-color var(--tick);
+}
+
+.btn:hover:not(:disabled) {
+  color: var(--ink-bright);
+  background: var(--raised);
+  border-color: var(--rule-strong);
+}
+
+.btn:disabled {
+  color: var(--ink-faint);
+  cursor: default;
+}
+
+.btn.primary {
+  color: var(--on-primary);
+  background: var(--primary);
+  border-color: transparent;
+}
+
+.btn.primary:hover:not(:disabled) {
+  color: var(--on-primary);
+  background: #fff;
+  border-color: transparent;
+}
+
+.btn.primary:disabled {
+  color: var(--ink-faint);
+  background: var(--raised);
+}
+
+.btn.ghost {
+  background: transparent;
+  border-color: transparent;
+}
+
+.btn.ghost:hover:not(:disabled) {
+  border-color: transparent;
+}
+
+.btn.sm {
+  height: 24px;
+  padding: 0 8px;
+  font-size: 11.5px;
+  gap: 5px;
+}
+
+.input {
+  height: 30px;
+  padding: 0 9px;
+  color: var(--ink-bright);
+  background: var(--base);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-sm);
+  transition: border-color var(--tick);
+}
+
+.input:hover {
+  border-color: var(--rule-strong);
+}
+
+.input:focus {
+  outline: none;
+  border-color: color-mix(in srgb, var(--live) 60%, transparent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--live) 18%, transparent);
+}
+
+.input::placeholder {
+  color: var(--ink-faint);
+}
+
+/* While a drag is in progress the pointer is moving over text it must not
+   select. Applied to the body because the drag continues over elements the
+   grip does not own. */
+body.resizing,
+body.resizing * {
+  user-select: none !important;
+  cursor: col-resize !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

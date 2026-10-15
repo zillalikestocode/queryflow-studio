@@ -1,0 +1,422 @@
+---
+import Icon from './Icon.astro';
+import {
+	ComputerIcon,
+	CloudIcon,
+	ShieldKeyIcon,
+	Alert02Icon,
+	KeyIcon,
+	Database01Icon,
+	SparklesIcon
+} from '@hugeicons/core-free-icons';
+---
+
+<section class="section" id="boundary">
+	<div class="wrap">
+		<div class="section-head reveal">
+			<p class="kicker">The boundary</p>
+			<h2 class="display">What actually leaves</h2>
+			<p class="lede">
+			Every AI tool asks you to trust it. QueryFlow Studio shows you the payload instead. Before a
+			question is sent, the app tells you which tables it names, how many columns, and whether a
+			single value from your data is in there. Flip the switch and watch the shipment change.
+		</p>
+		</div>
+
+		<div class="wire">
+			<label class="switch">
+				<input type="checkbox" id="samples" />
+				<span class="box" aria-hidden="true"></span>
+				<span class="text">Include 5 sample rows from <code>public.customers</code></span>
+			</label>
+		</div>
+
+		<div class="split panel reveal" data-state="off">
+			<div class="side machine">
+				<div class="side-head">
+					<Icon icon={ComputerIcon} size={15} />
+					<span class="side-name">This machine</span>
+				</div>
+				<ul class="stack">
+					<li><Icon icon={KeyIcon} size={14} /> Connection string <em>never sent</em></li>
+					<li><Icon icon={Database01Icon} size={14} /> Every row of your data <em>never sent</em></li>
+					<li><Icon icon={ShieldKeyIcon} size={14} /> Query history <em>local SQLite</em></li>
+					<li><Icon icon={Database01Icon} size={14} /> Schema introspection <em>runs locally</em></li>
+					<li><Icon icon={Alert02Icon} size={14} /> Results of the query <em>never sent</em></li>
+				</ul>
+			</div>
+
+			<div class="gap" aria-hidden="true">
+				<span class="line"></span>
+				<span class="parcel" id="parcel">
+					<span class="parcel-in">↦</span>
+				</span>
+			</div>
+
+			<div class="side service">
+				<div class="side-head">
+					<Icon icon={CloudIcon} size={15} />
+					<span class="side-name">The service</span>
+				</div>
+
+				<div class="payload" id="payload">
+					<div class="payload-head mono">
+						<span>payload</span>
+						<span class="size" id="size">2.4 KB</span>
+					</div>
+					<pre class="code mono"><code id="code"></code></pre>
+					<p class="verdict" id="verdict">
+						<Icon icon={ShieldKeyIcon} size={13} />
+						<span>Names and types only — no row values</span>
+					</p>
+				</div>
+			</div>
+		</div>
+
+		<p class="aside reveal">
+			<Icon icon={SparklesIcon} size={13} />
+			The service holds the model key, your plan and your quota. It has never held a credential
+			for your database, because it was never given one.
+		</p>
+	</div>
+</section>
+
+<script>
+	const toggle = document.querySelector<HTMLInputElement>('#samples');
+	const split = document.querySelector<HTMLElement>('.split');
+	const code = document.querySelector<HTMLElement>('#code');
+	const size = document.querySelector<HTMLElement>('#size');
+	const verdict = document.querySelector<HTMLElement>('#verdict span');
+	const payload = document.querySelector<HTMLElement>('#payload');
+
+	const withoutRows = `{
+  "question": "which customers spent most last quarter?",
+  "schema": {
+    "tables": [
+      { "name": "public.customers",
+        "columns": [
+          { "name": "id",      "type": "uuid", "pk": true },
+          { "name": "email",   "type": "varchar" },
+          { "name": "country", "type": "char(2)" },
+          { "name": "spend",   "type": "numeric" }
+        ] }
+    ]
+  }
+}`;
+
+	const withRows = `{
+  "question": "which customers spent most last quarter?",
+  "schema": { "tables": [ … as before … ] },
+  "sample": [
+    { "email": "ada@lovelace.dev",  "spend": "18940.20" },
+    { "email": "grace@hopper.mil",  "spend": "17210.00" },
+    { "email": "katherine@nasa.gov","spend": "12880.75" }
+  ]
+}`;
+
+	function render(on: boolean) {
+		if (!code || !size || !verdict || !split || !payload) return;
+
+		split.dataset.state = on ? 'on' : 'off';
+		code.textContent = on ? withRows : withoutRows;
+		size.textContent = on ? '3.1 KB' : '2.4 KB';
+		verdict.textContent = on
+			? 'Includes real values from 3 rows'
+			: 'Names and types only — no row values';
+
+		// A short pulse marks the moment the payload changed, so the switch has
+		// a visible consequence rather than a silent one.
+		payload.classList.remove('pulse');
+		void payload.offsetWidth;
+		payload.classList.add('pulse');
+	}
+
+	render(false);
+	toggle?.addEventListener('change', () => render(toggle.checked));
+</script>
+
+<style>
+	.wire {
+		display: flex;
+		justify-content: center;
+		margin-bottom: 18px;
+	}
+
+	.switch {
+		display: inline-flex;
+		align-items: center;
+		gap: 11px;
+		padding: 9px 14px 9px 11px;
+		font-size: 13px;
+		color: var(--ink-dim);
+		background: var(--panel);
+		border: var(--edge);
+		border-radius: 999px;
+		cursor: pointer;
+		transition: border-color var(--tick), color var(--tick);
+	}
+
+	.switch:hover {
+		color: var(--ink-bright);
+		border-color: var(--ink-faint);
+	}
+
+	.switch input {
+		position: absolute;
+		opacity: 0;
+		width: 0;
+		height: 0;
+	}
+
+	.box {
+		position: relative;
+		width: 34px;
+		height: 20px;
+		flex: none;
+		background: var(--raised);
+		border: var(--edge);
+		border-radius: 999px;
+		transition: background var(--tick), border-color var(--tick);
+	}
+
+	.box::after {
+		content: '';
+		position: absolute;
+		inset: 2px auto 2px 2px;
+		width: 14px;
+		border-radius: 50%;
+		background: var(--ink-dim);
+		transition: transform var(--tick), background var(--tick);
+	}
+
+	.switch input:checked + .box {
+		border-color: color-mix(in srgb, var(--caution) 55%, transparent);
+		background: color-mix(in srgb, var(--caution) 14%, transparent);
+	}
+
+	.switch input:checked + .box::after {
+		transform: translateX(14px);
+		background: var(--caution);
+	}
+
+	.switch input:focus-visible + .box {
+		outline: 2px solid var(--live);
+		outline-offset: 2px;
+	}
+
+	.switch code {
+		font-family: var(--mono);
+		font-size: 12px;
+		color: var(--ink);
+	}
+
+	/* The signature. A literal boundary down the middle: what stays on the left,
+	   what crosses on the right. The page's architecture is the argument. */
+	.split {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) 74px minmax(0, 1.25fr);
+		align-items: stretch;
+		overflow: hidden;
+	}
+
+	.side {
+		display: flex;
+		flex-direction: column;
+		padding: 22px 24px 26px;
+		min-width: 0;
+	}
+
+	.machine .stack {
+		justify-content: space-between;
+		flex: 1;
+	}
+
+	.side-head {
+		display: flex;
+		align-items: center;
+		gap: 9px;
+		margin-bottom: 16px;
+		color: var(--ink-dim);
+	}
+
+	.machine .side-head {
+		color: var(--live);
+	}
+
+	.side-name {
+		font-size: 13px;
+		font-weight: 500;
+	}
+
+	.stack {
+		display: flex;
+		flex-direction: column;
+		gap: 11px;
+		font-size: 13px;
+		color: var(--ink-dim);
+	}
+
+	.stack li {
+		display: flex;
+		align-items: center;
+		gap: 10px;
+	}
+
+	.stack em {
+		margin-left: auto;
+		font-family: var(--mono);
+		font-size: 11px;
+		font-style: normal;
+		color: var(--live);
+		white-space: nowrap;
+	}
+
+	.gap {
+		position: relative;
+		border-left: var(--edge);
+		border-right: var(--edge);
+		background: rgb(0 0 0 / 25%);
+	}
+
+	.line {
+		position: absolute;
+		inset: 0 auto 0 50%;
+		width: 1px;
+		background: repeating-linear-gradient(
+			to bottom,
+			var(--rule) 0 6px,
+			transparent 6px 12px
+		);
+	}
+
+	.parcel {
+		position: absolute;
+		top: 50%;
+		left: 50%;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		width: 30px;
+		height: 30px;
+		margin: -15px 0 0 -15px;
+		font-family: var(--mono);
+		font-size: 15px;
+		color: var(--ink-faint);
+		background: #131317;
+		border: 1px solid var(--rule-strong);
+		border-radius: var(--radius-sm);
+		transition: color var(--tick), border-color var(--tick), background var(--tick);
+	}
+
+	.split[data-state='on'] .parcel {
+		color: var(--caution);
+		border-color: color-mix(in srgb, var(--caution) 50%, transparent);
+		background: color-mix(in srgb, var(--caution) 10%, transparent);
+	}
+
+	.payload {
+		border: var(--edge);
+		border-radius: var(--radius);
+		background: rgb(0 0 0 / 35%);
+		overflow: hidden;
+	}
+
+	.payload-head {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		padding: 8px 12px;
+		font-size: 11.5px;
+		color: var(--ink-faint);
+		border-bottom: var(--edge);
+	}
+
+	.size {
+		color: var(--ink-dim);
+		font-variant-numeric: tabular-nums;
+	}
+
+	.code {
+		margin: 0;
+		padding: 12px;
+		max-height: 240px;
+		overflow: auto;
+		font-size: 11.5px;
+		line-height: 1.65;
+		color: var(--t-struct);
+		white-space: pre;
+	}
+
+	.verdict {
+		display: flex;
+		align-items: center;
+		gap: 8px;
+		padding: 9px 12px;
+		font-size: 12px;
+		color: var(--ink-faint);
+		border-top: var(--edge);
+	}
+
+	.split[data-state='on'] .verdict {
+		color: var(--caution);
+	}
+
+	@keyframes flash {
+		from {
+			background: color-mix(in srgb, var(--live) 9%, transparent);
+		}
+	}
+
+	.payload.pulse {
+		animation: flash 600ms ease-out;
+	}
+
+	.split[data-state='on'] .payload.pulse {
+		animation-name: flashWarn;
+	}
+
+	@keyframes flashWarn {
+		from {
+			background: color-mix(in srgb, var(--caution) 11%, transparent);
+		}
+	}
+
+	.aside {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		gap: 9px;
+		margin-top: 20px;
+		text-align: center;
+		font-size: 13px;
+		color: var(--ink-faint);
+	}
+
+	@media (max-width: 860px) {
+		.split {
+			grid-template-columns: minmax(0, 1fr);
+		}
+
+		.gap {
+			height: 46px;
+			border: 0;
+			border-top: var(--edge);
+			border-bottom: var(--edge);
+		}
+
+		.line {
+			inset: 50% 0 auto 0;
+			width: auto;
+			height: 1px;
+			background: repeating-linear-gradient(
+				to right,
+				var(--rule) 0 6px,
+				transparent 6px 12px
+			);
+		}
+
+		.machine {
+			border-bottom: 0;
+		}
+	}
+</style>

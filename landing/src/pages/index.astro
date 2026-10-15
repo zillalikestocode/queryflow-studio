@@ -1,0 +1,52 @@
+---
+import Shell from '../layouts/Shell.astro';
+import Hero from '../components/Hero.astro';
+import Speed from '../components/Speed.astro';
+import Boundary from '../components/Boundary.astro';
+import Ask from '../components/Ask.astro';
+import Get from '../components/Get.astro';
+---
+
+<Shell
+	title="QueryFlow Studio — the Postgres client you can ask questions"
+	description="Native, offline-first Postgres client for macOS, Windows and Linux. Ask for a query in plain English, have any statement explained, get a table described column by column — and see exactly what leaves your machine before it does."
+>
+	<Hero />
+
+	<main>
+		<Speed />
+		<Boundary />
+		<Ask />
+		<Get />
+	</main>
+
+	<footer class="foot">
+		<div class="foot-in">
+			<span class="mono">QueryFlow Studio</span>
+			<span class="dim">A Postgres client with AI, built in Go and Rust</span>
+		</div>
+	</footer>
+</Shell>
+
+<style>
+	.foot {
+		border-top: 1px solid var(--rule);
+	}
+
+	.foot-in {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 16px;
+		flex-wrap: wrap;
+		max-width: var(--wrap);
+		margin: 0 auto;
+		padding: 28px 22px;
+		font-size: 12px;
+		color: var(--ink-dim);
+	}
+
+	.dim {
+		color: var(--ink-faint);
+	}
+</style>

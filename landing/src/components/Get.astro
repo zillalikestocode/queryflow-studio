@@ -1,0 +1,328 @@
+---
+import Icon from './Icon.astro';
+import { AppleIcon, ComputerIcon, ComputerTerminal01Icon, GithubIcon } from '@hugeicons/core-free-icons';
+
+// Assets live on the GitHub Release the desktop workflow publishes. Their
+// names carry the version, so the page cannot know the exact URL at build
+// time without being edited every release; instead each link falls back to
+// the releases page and a script swaps in the matching asset (by suffix)
+// once the GitHub API answers. The page is never wrong, only briefly vague.
+const releases = 'https://github.com/zillalikestocode/queryflow-releases/releases/latest';
+
+const builds = [
+	{ icon: AppleIcon, os: 'macOS', arch: 'Apple silicon', match: '_aarch64.dmg', platform: 'mac-arm' },
+	{ icon: AppleIcon, os: 'macOS', arch: 'Intel', match: '_x64.dmg', platform: 'mac-intel' },
+	{ icon: ComputerIcon, os: 'Windows', arch: 'x64 installer', match: '-setup.exe', platform: 'windows' },
+	{ icon: ComputerTerminal01Icon, os: 'Linux', arch: 'AppImage, x64', match: '.AppImage', platform: 'linux' },
+	{ icon: ComputerTerminal01Icon, os: 'Linux', arch: 'Debian / Ubuntu, x64', match: '.deb', platform: '' }
+];
+---
+
+<section class="section" id="get">
+	<div class="wrap">
+		<div class="section-head reveal">
+			<p class="kicker">Free to use</p>
+			<h2 class="display">Get QueryFlow Studio</h2>
+			<p class="lede">
+			The client is free and works without an account. Signing in adds the AI features and ten
+			prompts a day; paid plans raise that. Nothing about your databases changes either way.
+		</p>
+		</div>
+
+		<ul class="builds panel reveal" id="builds">
+			{builds.map((b) => (
+				<li class="build" data-match={b.match} data-platform={b.platform}>
+					<span class="os-mark"><Icon icon={b.icon} size={20} /></span>
+					<div class="meta">
+						<h3>{b.os}</h3>
+						<p class="mono">{b.arch}</p>
+					</div>
+					<div class="file mono">
+						<span class="name">Latest release</span>
+						<span class="size"></span>
+					</div>
+					<a class="dl" href={releases}>Download</a>
+				</li>
+			))}
+		</ul>
+
+		<div class="tail reveal">
+			<a class="src" href={releases}>
+				<Icon icon={GithubIcon} size={15} />
+				<span id="release-line">All releases and notes</span>
+			</a>
+			<p class="fine mono">
+				Requires PostgreSQL 12 or newer. macOS 12+, Windows 10+, or a glibc 2.31 Linux.
+			</p>
+		</div>
+
+		<!-- Unsigned builds until there is an Apple Developer account. The
+		     dialog wording tells the user which of the two paths they are on. -->
+		<details class="firstrun">
+			<summary>First launch on macOS: "Apple could not verify" or "is damaged"</summary>
+			<div class="firstrun-body">
+				<p>
+					QueryFlow Studio isn't notarized by Apple yet, so macOS checks with you once. Which
+					dialog you see decides the fix:
+				</p>
+				<p>
+					<strong>"Apple could not verify…"</strong> — click Done, open
+					<em>System Settings → Privacy &amp; Security</em>, scroll down and click
+					<strong>Open Anyway</strong>. Once is enough.
+				</p>
+				<p>
+					<strong>"…is damaged and can't be opened"</strong> — the download's quarantine flag
+					needs clearing. In Terminal:
+				</p>
+				<pre class="mono"><code>xattr -d com.apple.quarantine "/Applications/QueryFlow Studio.app"</code></pre>
+				<p>
+					Then open it normally. Neither step changes what the app can do; it only tells macOS you
+					chose to run it.
+				</p>
+			</div>
+		</details>
+	</div>
+</section>
+
+<script>
+	import { detectPlatform, latestRelease } from '../lib/release';
+
+	const list = document.querySelector<HTMLElement>('#builds');
+	const line = document.querySelector<HTMLElement>('#release-line');
+	const platform = detectPlatform();
+
+	function mb(bytes: number) {
+		return `${(bytes / 1_048_576).toFixed(bytes >= 10 * 1_048_576 ? 0 : 1)} MB`;
+	}
+
+	if (list && platform) {
+		list.querySelector<HTMLElement>(`.build[data-platform="${platform}"]`)?.classList.add('yours');
+	}
+
+	latestRelease().then((rel) => {
+		if (!rel || !list) return;
+		for (const row of list.querySelectorAll<HTMLElement>('.build')) {
+			const asset = rel.assets.find((a) => a.name.endsWith(row.dataset.match ?? ''));
+			if (!asset) continue;
+			row.querySelector<HTMLAnchorElement>('.dl')!.href = asset.browser_download_url;
+			row.querySelector<HTMLElement>('.name')!.textContent = asset.name;
+			row.querySelector<HTMLElement>('.size')!.textContent = mb(asset.size);
+		}
+		if (line) line.textContent = `${rel.tag_name.replace('desktop/', '')} — all releases and notes`;
+	});
+</script>
+
+<style>
+	.builds {
+		max-width: 820px;
+		margin: 0 auto;
+		overflow: hidden;
+	}
+
+	.build {
+		display: grid;
+		grid-template-columns: 56px minmax(0, 1fr) minmax(0, 1fr) 122px;
+		align-items: center;
+		border-bottom: var(--edge);
+		transition: background var(--tick);
+	}
+
+	.build:last-child {
+		border-bottom: 0;
+	}
+
+	.build:hover {
+		background: var(--raised);
+	}
+
+	.os-mark {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		height: 100%;
+		padding: 18px 0;
+		color: var(--ink-dim);
+	}
+
+	.build:hover .os-mark {
+		color: var(--ink-bright);
+	}
+
+	.meta {
+		padding: 16px 18px;
+	}
+
+	.meta h3 {
+		font-size: 15px;
+		font-weight: 600;
+		color: var(--ink-bright);
+	}
+
+	.meta p {
+		margin-top: 3px;
+		font-size: 11.5px;
+		color: var(--ink-faint);
+	}
+
+	.file {
+		display: flex;
+		flex-direction: column;
+		gap: 3px;
+		padding: 16px 18px;
+		font-size: 12px;
+		color: var(--ink-dim);
+		min-width: 0;
+	}
+
+	.file span:first-child {
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+
+	.size {
+		font-size: 11px;
+		color: var(--ink-faint);
+		font-variant-numeric: tabular-nums;
+	}
+
+	.dl {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		height: 32px;
+		margin-right: 16px;
+		font-size: 13px;
+		font-weight: 500;
+		color: var(--on-primary);
+		background: var(--primary);
+		border-radius: var(--radius-sm);
+		transition: background var(--tick);
+	}
+
+	.dl:hover {
+		background: #fff;
+	}
+
+	/* The visitor's own platform gets the only coloured edge in the list. */
+	.build.yours {
+		box-shadow: inset 3px 0 0 var(--live);
+	}
+
+	.build.yours .meta h3::after {
+		content: ' — this Mac';
+		font-weight: 400;
+		font-size: 12px;
+		color: var(--live);
+	}
+
+	.build.yours[data-platform='windows'] .meta h3::after {
+		content: ' — this PC';
+	}
+
+	.build.yours[data-platform='linux'] .meta h3::after {
+		content: ' — this machine';
+	}
+
+	.firstrun {
+		max-width: 820px;
+		margin: 22px auto 0;
+		border: var(--edge);
+		border-radius: var(--radius);
+		background: var(--panel);
+	}
+
+	.firstrun summary {
+		padding: 13px 16px;
+		font-size: 13px;
+		color: var(--ink-dim);
+		cursor: pointer;
+		list-style: none;
+	}
+
+	.firstrun summary::-webkit-details-marker {
+		display: none;
+	}
+
+	.firstrun summary::before {
+		content: '›';
+		display: inline-block;
+		width: 14px;
+		color: var(--ink-faint);
+		transition: transform var(--tick);
+	}
+
+	.firstrun[open] summary::before {
+		transform: rotate(90deg);
+	}
+
+	.firstrun-body {
+		padding: 2px 16px 16px 30px;
+		font-size: 13px;
+		line-height: 1.6;
+		color: var(--ink-dim);
+	}
+
+	.firstrun-body p + p {
+		margin-top: 8px;
+	}
+
+	.firstrun-body strong {
+		font-weight: 500;
+		color: var(--ink);
+	}
+
+	.firstrun-body em {
+		font-style: normal;
+		color: var(--ink);
+	}
+
+	.firstrun-body pre {
+		margin: 8px 0;
+		padding: 10px 12px;
+		font-size: 12px;
+		color: var(--t-text);
+		background: var(--void);
+		border: var(--edge);
+		border-radius: var(--radius-sm);
+		overflow-x: auto;
+	}
+
+	.tail {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 18px;
+		flex-wrap: wrap;
+		max-width: 820px;
+		margin: 20px auto 0;
+	}
+
+	.src {
+		display: flex;
+		align-items: center;
+		gap: 9px;
+		font-size: 13px;
+		color: var(--ink-dim);
+		transition: color var(--tick);
+	}
+
+	.src:hover {
+		color: var(--ink-bright);
+	}
+
+	.fine {
+		font-size: 11.5px;
+		color: var(--ink-faint);
+	}
+
+	@media (max-width: 720px) {
+		.build {
+			grid-template-columns: 46px minmax(0, 1fr) 110px;
+		}
+
+		.file {
+			display: none;
+		}
+	}
+</style>

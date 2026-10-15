@@ -1,0 +1,38 @@
+---
+// A blocked Q: one square, a square counter knocked out, and a stub entering
+// the counter from the bottom-right to make the tail.
+//
+// Drawn as a single path with fill-rule="evenodd" rather than stacked rects,
+// so the counter is a real hole. A knocked-out rect would need to match
+// whatever is behind it, and the mark sits on four different surfaces —
+// the void, the panel, the header, and the tinted sign-in crest.
+//
+// evenodd crossing counts: ring wall = 1 (filled), counter = 2 (hole),
+// stub = 3 (filled).
+interface Props {
+	size?: number;
+	class?: string;
+	color?: string;
+}
+
+const { size = 24, class: className = '', color = 'var(--live, #3FE0A0)' } = Astro.props;
+---
+
+<svg
+	width={size}
+	height={size}
+	viewBox="0 0 24 24"
+	xmlns="http://www.w3.org/2000/svg"
+	class={className}
+	role="img"
+	aria-label="QueryFlow Studio"
+>
+	<path d="M2 2H22V22H2Z M7 7H17V17H7Z M13 13H17V17H13Z" fill={color} fill-rule="evenodd" />
+</svg>
+
+<style>
+	svg {
+		flex: none;
+		display: block;
+	}
+</style>
