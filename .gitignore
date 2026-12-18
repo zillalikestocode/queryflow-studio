@@ -15,3 +15,5 @@ desktop/src-tauri/binaries/
 # Local workspace joining core with cloud; contributors build from inside core/.
 go.work
 go.work.sum
+
+.superpowers/
