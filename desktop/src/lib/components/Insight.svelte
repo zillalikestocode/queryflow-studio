@@ -10,14 +10,14 @@
 		error,
 		title,
 		ondismiss,
-		onupgrade
+		onopensettings
 	}: {
 		insight: AiResult | null;
 		running: boolean;
 		error: RpcError | null;
 		title: string;
 		ondismiss: () => void;
-		onupgrade: () => void;
+		onopensettings: () => void;
 	} = $props();
 
 	let data = $derived(insight?.result.data ?? {});
@@ -46,7 +46,7 @@
 			<span class="eyebrow">{title}</span>
 			{#if insight}
 				<span class="meta">
-					{insight.result.model} · {insight.result.tookMs}ms · {insight.result.remaining} left
+					{insight.result.model} · {insight.result.tookMs}ms
 				</span>
 			{/if}
 			<button class="close" onclick={ondismiss} aria-label="Close">
@@ -58,7 +58,7 @@
 			{#if running}
 				<p class="note">Thinking…</p>
 			{:else if error}
-				<Problem {error} {onupgrade} />
+				<Problem {error} {onopensettings} />
 			{:else}
 				{#if summary}
 					<p class="summary">{summary}</p>

@@ -1,5 +1,5 @@
 import type {
-	AccountStatus,
+	AiSettings,
 	Disclosure, Database, HistoryEntry, Profile, ResultSet, Session, TxState } from './rpc';
 
 const session: Session = {
@@ -208,7 +208,7 @@ const fixtureHistory: HistoryEntry[] = [
 	{ id: 1, target: 'commerce', sql: 'select version()', startedAt: new Date(Date.now() - 52 * 3600_000).toISOString(), durationMs: 3, rowCount: 1, rowsAffected: -1 }
 ];
 
-let account: AccountStatus = { signedIn: false, remaining: 0, offline: false };
+let aiSettings: AiSettings = { configured: false, provider: '', model: '' };
 
 function mockDisclosure(withSamples: boolean): Disclosure {
 	return withSamples
@@ -321,58 +321,21 @@ export async function mockRpc<T>(method: string, params: Record<string, unknown>
 			}
 			return { ...result, txState: tx } as T;
 		}
-		case 'account_status':
-			return account as T;
-		case 'sign_in': {
-			account = {
-				signedIn: true,
-				user: { id: 'demo-user', email: 'you@example.com', displayName: 'Demo account' },
-				entitlement: { planId: 'free', tier: 'free', status: 'active', promptCount: 3, promptLimit: 10 },
-				remaining: 7,
-				features: ['query_explainer', 'auto_summarize'],
-				offline: false
-			};
-			return account as T;
+		case 'ai_settings_get':
+			return aiSettings as T;
+		case 'ai_settings_set': {
+			// A key starting "bad" exercises the save-time rejection without a provider.
+			const key = String(params.key ?? '').trim();
+			if (key.startsWith('bad')) throw { code: 'ai_key_invalid', message: 'your API key was rejected' };
+			if (!key && !aiSettings.configured) throw { code: 'ai_not_configured', message: 'enter an API key' };
+			const provider = params.provider as AiSettings['provider'];
+			const model = String(params.model ?? '').trim() || (provider === 'openrouter' ? 'openai/gpt-4.1-mini' : 'gpt-4.1-mini');
+			aiSettings = { configured: true, provider, model };
+			return aiSettings as T;
 		}
-		case 'request_sign_in_code':
-			throw { code: 'unavailable', message: 'Email sign-in is not available yet.' };
-		case 'verify_sign_in_code':
-			throw { code: 'unauthenticated', message: 'That code is not correct.' };
-		case 'sign_out':
-			account = { signedIn: false, remaining: 0, offline: false };
-			return account as T;
-		case 'list_plans':
-			return {
-				plans: [
-					{ id: 'free', tier: 'free', name: 'Free', description: 'Explore, query and edit any Postgres database.', promptLimitMonthly: 15 },
-					{ id: 'pro_monthly', tier: 'pro', name: 'Pro (Monthly)', description: 'Every AI feature, for one person.', prices: { USD: '10.00', NGN: '16000.00' }, billingInterval: 'monthly', promptLimitMonthly: 500 },
-					{ id: 'pro_yearly', tier: 'pro', name: 'Pro (Yearly)', description: 'Every AI feature, for one person.', prices: { USD: '90.00', NGN: '144000.00' }, billingInterval: 'yearly', promptLimitMonthly: 500 },
-					{ id: 'enterprise', tier: 'enterprise', name: 'Enterprise', description: 'Custom limits, SSO and a signed agreement.', promptLimitMonthly: -1 }
-				]
-			} as T;
-		case 'start_checkout':
-			if (!account.signedIn) throw { code: 'unauthenticated', message: 'Sign in to use this.' };
-			// The real flow completes in a browser tab and lands via webhook, which
-			// the page notices by polling. Flipping to Pro after a beat lets that
-			// poll, the plan section and the cancel flow all be reviewed without a
-			// cloud.
-			setTimeout(() => {
-				account = {
-					...account,
-					entitlement: { planId: params.planId as string, tier: 'pro', status: 'active', promptCount: 3, promptLimit: 300 },
-					remaining: 297
-				};
-			}, 3000);
-			return { url: `https://pay.example.test/checkout/${params.planId}`, checkoutId: 'chk_demo' } as T;
-		case 'cancel_subscription': {
-			if (!account.signedIn) throw { code: 'unauthenticated', message: 'Sign in to use this.' };
-			const ends = new Date(Date.now() + 23 * 86_400_000).toISOString();
-			account = {
-				...account,
-				entitlement: { ...account.entitlement!, status: 'cancelled', expiresAt: ends }
-			};
-			return account as T;
-		}
+		case 'ai_settings_clear':
+			aiSettings = { configured: false, provider: '', model: '' };
+			return { ok: true } as T;
 		case 'ai_preview':
 			return {
 				feature: params.feature,
@@ -381,20 +344,7 @@ export async function mockRpc<T>(method: string, params: Record<string, unknown>
 				summary: params.includeSamples ? '1 table, 6 columns, 5 sample rows' : '8 tables, 41 columns'
 			} as T;
 		case 'ai_run': {
-			if (!account.signedIn) throw { code: 'unauthenticated', message: 'Sign in to use this.' };
-			// The fixture meter drains one prompt per call and raises the cloud's
-			// real quota code at zero, so the upgrade card can be reviewed in a
-			// plain browser without a cloud.
-			if (account.remaining <= 0)
-				throw { code: 'quota_exhausted', message: "You've used all 15 of this month's prompts." };
-			account = {
-				...account,
-				remaining: account.remaining - 1,
-				entitlement: account.entitlement && {
-					...account.entitlement,
-					promptCount: account.entitlement.promptCount + 1
-				}
-			};
+			if (!aiSettings.configured) throw { code: 'ai_not_configured', message: 'set up an AI provider to use this' };
 			const data =
 				params.feature === 'generate'
 					? {
@@ -419,7 +369,7 @@ export async function mockRpc<T>(method: string, params: Record<string, unknown>
 								destructive: false
 							};
 			return {
-				result: { feature: params.feature, model: 'gpt-4.1', data, remaining: 6, tookMs: 1840 },
+				result: { feature: params.feature, model: aiSettings.model, data, tookMs: 1840 },
 				disclosure: mockDisclosure(!!params.includeSamples),
 				summary: params.includeSamples ? '1 table, 6 columns, 5 sample rows' : '8 tables, 41 columns'
 			} as T;

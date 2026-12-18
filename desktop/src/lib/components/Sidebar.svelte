@@ -6,14 +6,14 @@
 		Unlink02Icon,
 		BookmarkCheck01Icon,
 	} from '@hugeicons/core-free-icons';
-	import AccountPanel from './AccountPanel.svelte';
+	import AiStatus from './AiStatus.svelte';
 	import Mark from './Mark.svelte';
 	import FilterPanel from './FilterPanel.svelte';
 	import HistoryPanel from './HistoryPanel.svelte';
 	import SavedConnections from './SavedConnections.svelte';
 	import SchemaTree from './SchemaTree.svelte';
 	import type {
-		AccountStatus,
+		AiSettings,
 		Database,
 		Filter,
 		HistoryEntry,
@@ -48,12 +48,8 @@
 		filters,
 		filterEnabled,
 		onapplyfilters,
-		account,
-		accountBusy,
-		onopensignin,
-		onsignout,
-		onopenupgrade,
-		onopenaccount,
+		aiSettings,
+		onopensettings,
 		width = $bindable()
 	}: {
 		dsn: string;
@@ -80,12 +76,8 @@
 		filters: Filter[];
 		filterEnabled: boolean;
 		onapplyfilters: (filters: Filter[]) => void;
-		account: AccountStatus | null;
-		accountBusy: string | null;
-		onopensignin: () => void;
-		onsignout: () => void;
-		onopenupgrade: () => void;
-		onopenaccount: () => void;
+		aiSettings: AiSettings | null;
+		onopensettings: () => void;
 		width: number;
 	} = $props();
 
@@ -195,7 +187,7 @@
 		/>
 	</div>
 
-	<AccountPanel status={account} busy={accountBusy} onopen={onopensignin} {onsignout} onupgrade={onopenupgrade} onmanage={onopenaccount} />
+	<AiStatus settings={aiSettings} onopen={onopensettings} />
 	<!-- svelte-ignore a11y_no_static_element_interactions -->
 	<div
 		class="grip"

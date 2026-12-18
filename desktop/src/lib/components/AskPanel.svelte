@@ -15,22 +15,20 @@
 
 	let {
 		connected,
-		signedIn,
-		samplesAllowed,
+		configured,
 		tableName,
 		onpreview,
 		onrun,
 		onuse,
-		onupgrade
+		onopensettings
 	}: {
 		connected: boolean;
-		signedIn: boolean;
-		samplesAllowed: boolean;
+		configured: boolean;
 		tableName: string | null;
 		onpreview: (question: string, includeSamples: boolean) => Promise<AiPreview>;
 		onrun: (question: string, includeSamples: boolean) => Promise<AiResult>;
 		onuse: (sql: string) => void;
-		onupgrade: () => void;
+		onopensettings: () => void;
 	} = $props();
 
 	let open = $state(false);
@@ -105,7 +103,7 @@
 		{#if !open}
 			<span class="peek">{answer && sql ? question : 'Ask for a query in plain English'}</span>
 		{:else if answer}
-			<span class="meta">{answer.result.tookMs}ms · {answer.result.remaining} left today</span>
+			<span class="meta">{answer.result.model} · {answer.result.tookMs}ms</span>
 		{/if}
 	</button>
 
@@ -113,8 +111,11 @@
 		<!-- collapsed -->
 	{:else if !connected}
 		<p class="note">Connect to a database to ask about it.</p>
-	{:else if !signedIn}
-		<p class="note">Sign in to use AI features.</p>
+	{:else if !configured}
+		<p class="note">
+			Ask uses your own OpenAI or OpenRouter key.
+			<button class="inline-link" onclick={onopensettings}>Set up AI</button>
+		</p>
 	{:else}
 		<div class="bar" class:running>
 			<!-- svelte-ignore a11y_autofocus -->
@@ -158,23 +159,17 @@
 				<span class="sends idle">Sends your schema's names and types, never rows — unless you choose to.</span>
 			{/if}
 
-			<!-- On free the toggle is an upgrade entry point rather than a request
-			     that fails after a round trip. The cloud still gates it; this
-			     only spares the wait. -->
 			<button
 				class="opt"
 				aria-pressed={includeSamples}
 				disabled={!tableName}
-				onclick={() => (samplesAllowed ? (includeSamples = !includeSamples) : onupgrade())}
+				onclick={() => (includeSamples = !includeSamples)}
 				title={!tableName
 					? 'Open a table to include sample rows'
-					: samplesAllowed
-						? `Include up to 5 rows from ${tableName}`
-						: 'Sample rows are on the Pro plan'}
+					: `Include up to 5 rows from ${tableName}`}
 			>
 				<Icon icon={Table01Icon} size="12" />
 				{tableName ? `Rows from ${tableName.split('.').pop()}` : 'Sample rows'}
-				{#if !samplesAllowed}<span class="pro">Pro</span>{/if}
 			</button>
 		</div>
 
@@ -183,7 +178,7 @@
 		{/if}
 
 		{#if problem}
-			<Problem error={problem} {onupgrade} />
+			<Problem error={problem} {onopensettings} />
 		{/if}
 
 		{#if answer && sql}
@@ -441,16 +436,6 @@
 		color: var(--ink-faint);
 	}
 
-	.opt .pro {
-		padding: 0 5px;
-		font-size: 10px;
-		font-weight: 600;
-		line-height: 15px;
-		color: var(--base);
-		background: var(--live);
-		border-radius: 99px;
-	}
-
 	.opt {
 		display: flex;
 		align-items: center;
@@ -487,6 +472,15 @@
 		margin: 0;
 		font-size: 12.5px;
 		color: var(--ink-dim);
+	}
+
+	.inline-link {
+		margin-left: 4px;
+		color: var(--live);
+	}
+
+	.inline-link:hover {
+		text-decoration: underline;
 	}
 
 	.note.small {

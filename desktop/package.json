@@ -12,7 +12,6 @@
 		"tauri": "tauri",
 		"sidecar": "cd ../core && go build -o \"../desktop/src-tauri/binaries/queryflow-core-$(rustc -Vv | grep host | cut -d' ' -f2)\" ./cmd/queryflow-core",
 		"tauri:dev": "pnpm sidecar && tauri dev",
-		"tauri:dev:staging": "pnpm sidecar && set -a && . ./.env.staging && set +a && tauri dev",
 		"tauri:build": "pnpm sidecar && tauri build"
 	},
 	"license": "Apache-2.0",

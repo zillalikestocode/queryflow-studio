@@ -91,24 +91,7 @@ pub fn run() {
         .plugin(tauri_plugin_updater::Builder::new().build())
         .plugin(tauri_plugin_process::init())
         .setup(|app| {
-            // Forwarded, not baked in: QUERYFLOW_SUPABASE_URL and
-            // QUERYFLOW_SUPABASE_ANON_KEY have no safe hardcoded default the
-            // way the cloud URL does (see account.BaseURL in core), and this
-            // only reaches the sidecar if the process that launched the app
-            // already had them set — true for `tauri:dev` from a shell with
-            // them exported, not yet true for a double-clicked packaged app,
-            // which inherits no shell environment at all. Packaging still
-            // needs its own answer (e.g. a build-time substitution into
-            // tauri.conf.json, or a bundled config file — the anon key is
-            // meant to be public, so there's no secret-handling problem,
-            // just a "how does it get onto disk" one).
-            let mut sidecar_cmd = app.shell().sidecar("queryflow-core")?;
-            for key in ["QUERYFLOW_CLOUD_URL", "QUERYFLOW_SUPABASE_URL", "QUERYFLOW_SUPABASE_ANON_KEY"] {
-                if let Ok(value) = std::env::var(key) {
-                    sidecar_cmd = sidecar_cmd.env(key, value);
-                }
-            }
-            let (mut events, child) = sidecar_cmd.spawn()?;
+            let (mut events, child) = app.shell().sidecar("queryflow-core")?.spawn()?;
 
             let sidecar = Arc::new(Sidecar {
                 stdin: Mutex::new(child),

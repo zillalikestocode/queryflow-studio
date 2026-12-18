@@ -473,7 +473,7 @@
 	}
 
 	/* Pending work is the one state the user must not lose track of, so it
-	   gets the amber the quota meter already uses for "attention, not error". */
+	   gets amber, the app's colour for "attention, not error". */
 	.tx {
 		font-size: 11.5px;
 		color: var(--caution);

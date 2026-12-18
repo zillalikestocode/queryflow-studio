@@ -5,7 +5,7 @@
 	// One path with fill-rule="evenodd" rather than stacked rects, so the
 	// counter is a real hole. A knocked-out rect would have to match whatever
 	// is behind it, and this sits on the header, the panel, and the tinted
-	// sign-in crest — three different colours.
+	// tinted surfaces — several different colours.
 	let {
 		size = 22,
 		muted = false
