@@ -40,7 +40,6 @@ const (
 	CodeNoPrimaryKey        = "no_primary_key"
 	CodeAmbiguousUpdate     = "ambiguous_update"
 	CodeUnsupported         = "unsupported"
-	CodeUnauthenticated     = "unauthenticated"
 	CodeUpstream            = "upstream_failed"
 	CodeAINotConfigured     = "ai_not_configured"
 	CodeAIKeyInvalid        = "ai_key_invalid"

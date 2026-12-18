@@ -7,7 +7,7 @@ import (
 	"os/signal"
 	"syscall"
 
-	"github.com/zillalikestocode/queryflow-studio/core/internal/account"
+	"github.com/zillalikestocode/queryflow-studio/core/internal/ai"
 	"github.com/zillalikestocode/queryflow-studio/core/internal/api"
 	"github.com/zillalikestocode/queryflow-studio/core/internal/driver"
 	"github.com/zillalikestocode/queryflow-studio/core/internal/driver/postgres"
@@ -39,9 +39,7 @@ func main() {
 
 	server := rpc.NewServer()
 	vault := secrets.NewKeychain()
-	accounts := account.NewManager(account.BaseURL(), account.SupabaseURL(), account.SupabaseAnonKey(), vault)
-
-	api.New(manager, saved, vault, past, accounts).Register(server)
+	api.New(manager, saved, vault, past, ai.NewService(vault)).Register(server)
 
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
