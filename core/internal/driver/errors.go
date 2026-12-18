@@ -42,6 +42,11 @@ const (
 	CodeUnsupported         = "unsupported"
 	CodeUnauthenticated     = "unauthenticated"
 	CodeUpstream            = "upstream_failed"
+	CodeAINotConfigured     = "ai_not_configured"
+	CodeAIKeyInvalid        = "ai_key_invalid"
+	CodeAIOutOfCredit       = "ai_out_of_credit"
+	CodeAIRateLimited       = "ai_rate_limited"
+	CodeAIModelUnsupported  = "ai_model_unsupported"
 	CodeInternal            = "internal"
 )
 
