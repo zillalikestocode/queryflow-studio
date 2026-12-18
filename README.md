@@ -1,14 +1,14 @@
 # QueryFlow Studio
 
 A native desktop client for PostgreSQL. Browse schemas, run and edit queries,
-filter and edit rows, export results. With an account, it can also explain
-queries, profile data, and turn questions into SQL.
+filter and edit rows, export results. With your own OpenAI or OpenRouter key,
+it can also explain queries, describe tables, and turn questions into SQL.
 
 Your connection strings and query results stay on your machine. Saved
 connections live in the OS keychain, and the app talks to your database
 directly; there is no QueryFlow server in that path. Only the AI features call
-out, to the QueryFlow cloud, and they send the schema context the feature
-needs, never your rows unless you ask.
+out, straight to the provider you choose, and they send the schema context the
+feature needs, never your rows unless you ask.
 
 Download builds from [queryflow.studio](https://queryflow.studio) or the
 [releases page](https://github.com/zillalikestocode/queryflow-releases/releases).
@@ -22,13 +22,23 @@ landing/   queryflow.studio, an Astro static site
 ```
 
 The Tauri shell starts `queryflow-core` as a sidecar process and talks to it
-with JSON-RPC over stdin/stdout. Nothing listens on a network port, apart
-from a loopback listener that lives for a few seconds during sign-in.
+with JSON-RPC over stdin/stdout. Nothing listens on a network port.
 
-AI features go through the hosted QueryFlow cloud, which handles accounts,
-plans and quota. That service is not part of this repository; the desktop
-app reaches it at `https://api.queryflow.studio` unless `QUERYFLOW_CLOUD_URL`
-is set. Everything except AI and sign-in works without an account.
+## AI features
+
+Ask, Explain and Describe call OpenAI or OpenRouter directly from `core`, using
+an API key you provide. There is no QueryFlow account and no hosted service.
+
+1. Open **Settings** from the bottom of the sidebar.
+2. Pick a provider, paste your key, and optionally change the model (defaults:
+   `gpt-4.1-mini` on OpenAI, `openai/gpt-4.1-mini` on OpenRouter).
+3. Save. The key is checked with the provider, then stored in your OS keychain;
+   it is never shown again or sent anywhere but the provider.
+
+The features use structured (JSON-schema) output, so on OpenRouter pick a model
+that supports it. The prompts live in `core/internal/ai/registry.go`.
+
+Everything except the AI features works without a key.
 
 ## Building
 
@@ -45,11 +55,6 @@ pnpm tauri:build   # release bundle for your platform
 `pnpm tauri:dev` compiles `core/` into `desktop/src-tauri/binaries/` under the
 name Tauri expects for your platform, so a change to the Go code needs a
 restart of this command.
-
-Sign-in needs a Supabase project URL and anon key, supplied as
-`QUERYFLOW_SUPABASE_URL` and `QUERYFLOW_SUPABASE_ANON_KEY`. Without them,
-sign-in cannot complete; everything that does not need an account works
-normally.
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for tests and conventions.
 
