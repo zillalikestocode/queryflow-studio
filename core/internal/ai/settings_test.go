@@ -94,6 +94,24 @@ func TestSetModelOnlyKeepsKey(t *testing.T) {
 	}
 }
 
+// The stored key belongs to one provider and must never be sent to another.
+func TestSetProviderChangeNeedsNewKey(t *testing.T) {
+	calls := 0
+	s, store := newTestService(t, 200, `{}`, func(*http.Request, map[string]any) { calls++ })
+	if _, err := s.Set(context.Background(), "openai", "a", "k"); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := s.Set(context.Background(), "openrouter", "", ""); driver.CodeOf(err) != driver.CodeAINotConfigured {
+		t.Fatalf("err %v", err)
+	}
+	if calls != 1 {
+		t.Fatalf("the OpenAI key was sent to OpenRouter (%d calls)", calls)
+	}
+	if m := storedJSON(t, store); m["provider"] != "openai" || m["key"] != "k" {
+		t.Fatalf("stored %v", m)
+	}
+}
+
 func TestSetWithoutKeyWhenUnconfigured(t *testing.T) {
 	s, _ := newTestService(t, 200, `{}`, nil)
 	if _, err := s.Set(context.Background(), "openai", "", ""); driver.CodeOf(err) != driver.CodeAINotConfigured {

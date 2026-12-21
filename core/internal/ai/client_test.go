@@ -83,6 +83,9 @@ func TestErrorMapping(t *testing.T) {
 		{429, `{"error":{"code":"rate_limit_exceeded"}}`, driver.CodeAIRateLimited},
 		{400, `{"error":{"message":"Invalid parameter: 'response_format' of type 'json_schema' is not supported with this model."}}`, driver.CodeAIModelUnsupported},
 		{400, `{"error":{"message":"something else"}}`, driver.CodeUpstream},
+		{404, `{"error":{"code":"model_not_found","message":"The model does not exist"}}`, driver.CodeAIModelUnsupported},
+		{404, `{"error":{"code":404,"message":"No endpoints found for x/y."}}`, driver.CodeAIModelUnsupported},
+		{400, `{"error":{"code":400,"message":"x/y is not a valid model ID"}}`, driver.CodeAIModelUnsupported},
 		{500, `oops`, driver.CodeUpstream},
 	}
 	for _, c := range cases {
@@ -133,6 +136,25 @@ func TestValidateKey(t *testing.T) {
 	}
 	bad := provider(t, 401, `{}`, nil)
 	if err := ValidateKey(context.Background(), http.DefaultClient, bad+"/models", "k"); driver.CodeOf(err) != driver.CodeAIKeyInvalid {
+		t.Fatalf("err = %v", err)
+	}
+}
+
+// A restricted OpenAI key may be allowed to chat but not to list models. That
+// is a 403 on /models, and the key itself is good.
+func TestValidateKeyAcceptsRestrictedKey(t *testing.T) {
+	base := provider(t, 403, `{"error":{"message":"insufficient permissions"}}`, nil)
+	if err := ValidateKey(context.Background(), http.DefaultClient, base+"/models", "k"); err != nil {
+		t.Fatalf("err = %v", err)
+	}
+}
+
+// OpenRouter drops response_format for models that don't support it, so the
+// answer can be prose with a 200.
+func TestCompleteNonJSONAnswer(t *testing.T) {
+	base := provider(t, 200, `{"choices":[{"finish_reason":"stop","message":{"content":"Sure! Here is your SQL"}}]}`, nil)
+	_, err := Complete(context.Background(), http.DefaultClient, base, "k", "m", testReq)
+	if driver.CodeOf(err) != driver.CodeAIModelUnsupported {
 		t.Fatalf("err = %v", err)
 	}
 }

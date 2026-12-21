@@ -97,14 +97,15 @@ func (s *Service) Set(ctx context.Context, provider, model, key string) (Setting
 		if err != nil {
 			return Settings{}, err
 		}
-		if !ok {
+		// A key belongs to one provider. Reusing it after a switch would send
+		// an OpenAI key to OpenRouter, so a switch always needs a new one.
+		if !ok || prev.Provider != provider {
 			return Settings{}, driver.Errf(driver.CodeAINotConfigured, "enter an API key")
 		}
 		key = prev.Key
 	}
 
-	// Validated every save, including model-only changes after switching
-	// provider: an OpenAI key saved against OpenRouter must not slip through.
+	// Validated every save, so a key revoked since the last one is caught here.
 	if err := ValidateKey(ctx, s.http, s.baseURL(p)+p.ValidatePath, key); err != nil {
 		return Settings{}, err
 	}

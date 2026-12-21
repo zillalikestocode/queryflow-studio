@@ -111,6 +111,12 @@ func Complete(ctx context.Context, hc *http.Client, baseURL, key, model string, 
 	if choice.Message.Content == "" {
 		return nil, driver.Errf(driver.CodeUpstream, "the model did not return a structured answer")
 	}
+	// OpenRouter silently drops response_format for models that don't support
+	// it, so a 200 can carry prose. Unchecked, it would fail later as an
+	// encoding error with no hint that the model is the problem.
+	if !json.Valid([]byte(choice.Message.Content)) {
+		return nil, driver.Errf(driver.CodeAIModelUnsupported, "this model can't return structured answers; pick another model")
+	}
 	return json.RawMessage(choice.Message.Content), nil
 }
 
@@ -125,7 +131,10 @@ func ValidateKey(ctx context.Context, hc *http.Client, url, key string) error {
 	if err != nil {
 		return err
 	}
-	if status >= 400 {
+	// 403 means the key was recognised but may not list models, which is
+	// normal for a restricted OpenAI key that can still chat. A wrong key is
+	// a 401 on both providers.
+	if status >= 400 && status != http.StatusForbidden {
 		return providerError(status, raw)
 	}
 	return nil
@@ -181,6 +190,10 @@ func providerError(status int, raw []byte) error {
 	case status == http.StatusBadRequest && (strings.Contains(envelope.Error.Message, "response_format") ||
 		strings.Contains(envelope.Error.Message, "json_schema")):
 		e = driver.Errf(driver.CodeAIModelUnsupported, "this model can't return structured answers; pick another model")
+	// A wrong model name: OpenAI answers 404, OpenRouter 404 or 400.
+	case status == http.StatusNotFound,
+		status == http.StatusBadRequest && strings.Contains(envelope.Error.Message, "not a valid model"):
+		e = driver.Errf(driver.CodeAIModelUnsupported, "your provider doesn't offer this model; check its name in settings")
 	default:
 		e = driver.Errf(driver.CodeUpstream, "the AI provider returned an error (HTTP %d)", status)
 	}
