@@ -3,7 +3,9 @@ package api
 import (
 	"context"
 	"encoding/json"
+	"time"
 
+	"github.com/zillalikestocode/queryflow-studio/core/internal/ai"
 	"github.com/zillalikestocode/queryflow-studio/core/internal/analysis"
 	"github.com/zillalikestocode/queryflow-studio/core/internal/domain"
 	"github.com/zillalikestocode/queryflow-studio/core/internal/driver"
@@ -139,13 +141,19 @@ func (a *API) aiPreview(ctx context.Context, params json.RawMessage) (any, error
 }
 
 func (a *API) aiRun(ctx context.Context, params json.RawMessage) (any, error) {
-	if err := a.requireAccount(); err != nil {
-		return nil, err
-	}
-
 	var p aiParams
 	if err := decodeParams(params, &p); err != nil {
 		return nil, err
+	}
+
+	// Checked before building context so an unconfigured app doesn't run
+	// introspection queries it can't use.
+	settings, err := a.ai.Get()
+	if err != nil {
+		return nil, err
+	}
+	if !settings.Configured {
+		return nil, driver.Errf(driver.CodeAINotConfigured, "set up an AI provider to use this")
 	}
 
 	payload, err := a.build(ctx, p)
@@ -153,7 +161,19 @@ func (a *API) aiRun(ctx context.Context, params json.RawMessage) (any, error) {
 		return nil, err
 	}
 
-	result, err := a.account.RunAI(ctx, p.Feature, payload.Input)
+	// build produces a loose map for the disclosure; a JSON round trip turns
+	// it into ai.Input without a second hand-written mapping to keep in step.
+	raw, err := json.Marshal(payload.Input)
+	if err != nil {
+		return nil, driver.Wrap(driver.CodeInternal, err, "encode AI input")
+	}
+	var in ai.Input
+	if err := json.Unmarshal(raw, &in); err != nil {
+		return nil, driver.Wrap(driver.CodeInternal, err, "decode AI input")
+	}
+
+	start := time.Now()
+	data, err := a.ai.Run(ctx, p.Feature, in)
 	if err != nil {
 		return nil, err
 	}
@@ -161,7 +181,12 @@ func (a *API) aiRun(ctx context.Context, params json.RawMessage) (any, error) {
 	// The disclosure travels back with the answer, so the UI can show what was
 	// shared next to what came of it rather than only before the fact.
 	return map[string]any{
-		"result":     result,
+		"result": map[string]any{
+			"feature": p.Feature,
+			"model":   settings.Model,
+			"data":    data,
+			"tookMs":  time.Since(start).Milliseconds(),
+		},
 		"disclosure": payload.Disclosure,
 		"summary":    payload.Summary,
 	}, nil

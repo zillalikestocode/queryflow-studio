@@ -1,6 +1,8 @@
 ---
 import Icon from './Icon.astro';
-import { SparklesIcon, TextIndent01Icon, ShieldKeyIcon } from '@hugeicons/core-free-icons';
+import SparkleIcon from '@phosphor-icons/core/regular/sparkle.svg';
+import TextIndentIcon from '@phosphor-icons/core/regular/text-indent.svg';
+import ShieldCheckIcon from '@phosphor-icons/core/regular/shield-check.svg';
 
 // The Explain and Describe artifacts are static: the typed demo above them
 // already earns the page's one moment of motion, and two more animations would
@@ -55,7 +57,7 @@ const described = [
 
 			<div class="out" id="out" hidden>
 				<div class="out-head mono">
-					<Icon icon={SparklesIcon} size={13} />
+					<Icon icon={SparkleIcon} size={13} />
 					<span>Generated</span>
 					<span class="ms">1.8s</span>
 				</div>
@@ -65,10 +67,10 @@ const described = [
 					<p class="assume mono">Assumed <code>created_at</code> is the signup date and is not null.</p>
 				</div>
 				<div class="acts">
-					<span class="safe mono"><Icon icon={ShieldKeyIcon} size={12} /> Read-only</span>
+					<span class="safe mono"><Icon icon={ShieldCheckIcon} size={12} /> Read-only</span>
 					<span class="sent mono">Sent: 2 tables, 11 columns, 0 rows</span>
 					<button class="use" type="button">
-						<Icon icon={TextIndent01Icon} size={14} />
+						<Icon icon={TextIndentIcon} size={14} />
 						Put in editor
 					</button>
 				</div>
@@ -78,7 +80,7 @@ const described = [
 		<div class="pair reveal">
 			<figure class="demo small">
 				<figcaption class="out-head mono">
-					<Icon icon={SparklesIcon} size={13} />
+					<Icon icon={SparkleIcon} size={13} />
 					<span>Explain this query</span>
 					<span class="ms">1.1s</span>
 				</figcaption>
@@ -90,14 +92,14 @@ const described = [
 					<p class="assume mono">Assumed <code>qty</code> is never negative — returns are elsewhere.</p>
 				</div>
 				<div class="acts">
-					<span class="safe mono"><Icon icon={ShieldKeyIcon} size={12} /> Read-only</span>
+					<span class="safe mono"><Icon icon={ShieldCheckIcon} size={12} /> Read-only</span>
 					<span class="sent mono">Sent: the statement, 2 tables, 0 rows</span>
 				</div>
 			</figure>
 
 			<figure class="demo small">
 				<figcaption class="out-head mono">
-					<Icon icon={SparklesIcon} size={13} />
+					<Icon icon={SparkleIcon} size={13} />
 					<span>Describe this table</span>
 					<span class="ms">1.4s</span>
 				</figcaption>
@@ -114,15 +116,15 @@ const described = [
 					))}
 				</dl>
 				<div class="acts">
-					<span class="safe mono"><Icon icon={ShieldKeyIcon} size={12} /> Schema only</span>
+					<span class="safe mono"><Icon icon={ShieldCheckIcon} size={12} /> Schema only</span>
 					<span class="sent mono">Sent: 1 table, 7 columns, 0 rows</span>
 				</div>
 			</figure>
 		</div>
 
-		<p class="plans reveal">
-			Free with an account: ten prompts a day, all three. Pro raises the limit and is where the
-			next tools land — schema docs, ERDs, and performance advice — as they ship.
+		<p class="byo reveal">
+			All three run on your own OpenAI or OpenRouter key. No account, no quota — you pay
+			your provider directly for what you use.
 		</p>
 	</div>
 </section>
@@ -417,7 +419,7 @@ limit 100;`;
 		margin-top: auto;
 	}
 
-	.plans {
+	.byo {
 		max-width: 60ch;
 		margin: 28px auto 0;
 		font-size: 13px;

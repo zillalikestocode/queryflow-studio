@@ -1,8 +1,8 @@
 # QueryFlow Studio landing
 
-Astro, static output, no framework runtime. Icons are HugeIcons rendered at
-build time — `Icon.astro` walks the icon's array into SVG markup, so the page
-ships no JavaScript for them.
+Astro, static output, no framework runtime. Icons are Phosphor SVGs
+inlined at build time by Astro through `Icon.astro`, so the page ships no
+JavaScript for them.
 
 ```bash
 pnpm dev      # localhost:4321

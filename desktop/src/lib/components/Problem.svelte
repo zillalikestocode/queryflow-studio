@@ -1,39 +1,36 @@
 <script lang="ts">
 	import Icon from './Icon.svelte';
-	import { SparklesIcon } from '@hugeicons/core-free-icons';
+	import KeyIcon from 'phosphor-svelte/lib/KeyIcon';
 	import type { RpcError } from '$lib/rpc';
 
-	// One place turns a cloud error into words. The two codes that a plan
-	// change fixes become an invitation; everything else is a plain message.
+	// One place turns an AI error into words. The codes that a settings change
+	// fixes become an invitation to open Settings; everything else is a plain
+	// message.
 	let {
 		error,
-		onupgrade
+		onopensettings
 	}: {
 		error: RpcError;
-		onupgrade?: () => void;
+		onopensettings?: () => void;
 	} = $props();
 
-	let upsell = $derived(error.code === 'quota_exhausted' || error.code === 'tier_too_low');
+	const fixable: Record<string, string> = {
+		ai_not_configured: 'Set up an AI provider',
+		ai_key_invalid: 'Your API key was rejected',
+		ai_model_unsupported: "This model can't be used"
+	};
 
-	let title = $derived(
-		error.code === 'quota_exhausted' ? "You've used this month's AI prompts" : 'This needs a higher plan'
-	);
-
-	let body = $derived(
-		error.code === 'quota_exhausted'
-			? 'Free includes 15 a month. Pro raises that to 500 and adds sample rows to Ask.'
-			: error.message
-	);
+	let title = $derived(fixable[error.code]);
 </script>
 
-{#if upsell && onupgrade}
+{#if title && onopensettings}
 	<div class="upsell" role="status">
-		<span class="glyph"><Icon icon={SparklesIcon} size="15" /></span>
+		<span class="glyph"><Icon icon={KeyIcon} size="15" /></span>
 		<div class="text">
 			<strong>{title}</strong>
-			<span>{body}</span>
+			<span>{error.code === 'ai_not_configured' ? 'Add your OpenAI or OpenRouter key in Settings.' : error.message}</span>
 		</div>
-		<button class="btn primary sm" onclick={onupgrade}>See plans</button>
+		<button class="btn primary sm" onclick={onopensettings}>Open settings</button>
 	</div>
 {:else}
 	<p class="problem" role="alert">{error.message}</p>

@@ -1,6 +1,8 @@
 ---
 import Icon from './Icon.astro';
-import { FlashIcon, PlugSocketIcon, PackageIcon } from '@hugeicons/core-free-icons';
+import LightningIcon from '@phosphor-icons/core/regular/lightning.svg';
+import PlugsIcon from '@phosphor-icons/core/regular/plugs.svg';
+import PackageIcon from '@phosphor-icons/core/regular/package.svg';
 
 // Measured against the previous browser-based build on the same machine and
 // the same database, not against a competitor — a comparison you cannot
@@ -52,7 +54,7 @@ const fmt = (n: number) => (n < 1 ? `${Math.round(n * 1000)}ms` : `${n}s`);
 
 		<ul class="gains reveal">
 			<li>
-				<Icon icon={PlugSocketIcon} size={16} />
+				<Icon icon={PlugsIcon} size={16} />
 				<h3>No agent to install</h3>
 				<p>
 					localhost, a socket file, a bastion host — the app connects the way psql does. The
@@ -60,7 +62,7 @@ const fmt = (n: number) => (n < 1 ? `${Math.round(n * 1000)}ms` : `${n}s`);
 				</p>
 			</li>
 			<li>
-				<Icon icon={FlashIcon} size={16} />
+				<Icon icon={LightningIcon} size={16} />
 				<h3>Streams, never buffers</h3>
 				<p>
 					Exports write row by row, so a table larger than memory exports fine. Paging is

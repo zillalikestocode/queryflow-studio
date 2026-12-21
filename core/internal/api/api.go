@@ -8,7 +8,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/zillalikestocode/queryflow-studio/core/internal/account"
+	"github.com/zillalikestocode/queryflow-studio/core/internal/ai"
 	"github.com/zillalikestocode/queryflow-studio/core/internal/domain"
 	"github.com/zillalikestocode/queryflow-studio/core/internal/driver"
 	"github.com/zillalikestocode/queryflow-studio/core/internal/history"
@@ -23,11 +23,11 @@ type API struct {
 	profiles *profiles.Store
 	secrets  secrets.Store
 	history  *history.Store
-	account  *account.Manager
+	ai       *ai.Service
 }
 
-func New(sessions *session.Manager, saved *profiles.Store, vault secrets.Store, past *history.Store, accounts *account.Manager) *API {
-	return &API{sessions: sessions, profiles: saved, secrets: vault, history: past, account: accounts}
+func New(sessions *session.Manager, saved *profiles.Store, vault secrets.Store, past *history.Store, aiSvc *ai.Service) *API {
+	return &API{sessions: sessions, profiles: saved, secrets: vault, history: past, ai: aiSvc}
 }
 
 func (a *API) Register(s *rpc.Server) {
@@ -52,14 +52,9 @@ func (a *API) Register(s *rpc.Server) {
 	s.Register("rename_saved_connection", a.renameSavedConnection)
 	s.Register("forget_saved_connection", a.forgetSavedConnection)
 
-	s.Register("sign_in", a.signIn)
-	s.Register("request_sign_in_code", a.requestSignInCode)
-	s.Register("verify_sign_in_code", a.verifySignInCode)
-	s.Register("sign_out", a.signOut)
-	s.Register("account_status", a.accountStatus)
-	s.Register("list_plans", a.listPlans)
-	s.Register("start_checkout", a.startCheckout)
-	s.Register("cancel_subscription", a.cancelSubscription)
+	s.Register("ai_settings_get", a.aiSettingsGet)
+	s.Register("ai_settings_set", a.aiSettingsSet)
+	s.Register("ai_settings_clear", a.aiSettingsClear)
 
 	s.Register("ai_preview", a.aiPreview)
 	s.Register("ai_run", a.aiRun)

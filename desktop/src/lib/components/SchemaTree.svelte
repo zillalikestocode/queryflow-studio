@@ -1,11 +1,7 @@
 <script lang="ts">
 	import Icon from './Icon.svelte';
-	import {
-		Database02Icon,
-		Table01Icon,
-		FolderLibraryIcon,
-		InboxIcon
-	} from '@hugeicons/core-free-icons';
+	import DatabaseIcon from 'phosphor-svelte/lib/DatabaseIcon';
+	import TableIcon from 'phosphor-svelte/lib/TableIcon';
 	import { cellClass, glyphOf } from '$lib/datatype';
 	import { compactCount } from '$lib/format';
 	import type { Database, Table } from '$lib/rpc';
@@ -51,7 +47,7 @@
 <section class="panel" data-tour="schema">
 	<div class="head">
 		<span class="label">
-			<Icon icon={Database02Icon} size="var(--icon-sm)" />
+			<Icon icon={DatabaseIcon} size="var(--icon-sm)" />
 			<span class="eyebrow">Schema</span>
 		</span>
 		{#if schema}<span class="count">{schema.tables.length}</span>{/if}
@@ -87,7 +83,7 @@
 								ondblclick={() => onpick(table)}
 							>
 								<span class="name">
-									<Icon icon={Table01Icon} size="var(--icon-sm)" class="tick" />
+									<Icon icon={TableIcon} size="var(--icon-sm)" class="tick" />
 									{table.name}
 									{#if badge[table.kind]}<span class="kind">{badge[table.kind]}</span>{/if}
 								</span>

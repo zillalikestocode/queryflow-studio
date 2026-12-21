@@ -1,7 +1,10 @@
 <script lang="ts">
 	import Icon from './Icon.svelte';
 	import Problem from './Problem.svelte';
-	import { SparklesIcon, Cancel01Icon, Alert02Icon, ShieldKeyIcon } from '@hugeicons/core-free-icons';
+	import SparkleIcon from 'phosphor-svelte/lib/SparkleIcon';
+	import XIcon from 'phosphor-svelte/lib/XIcon';
+	import WarningIcon from 'phosphor-svelte/lib/WarningIcon';
+	import ShieldCheckIcon from 'phosphor-svelte/lib/ShieldCheckIcon';
 	import type { AiResult, RpcError } from '$lib/rpc';
 
 	let {
@@ -10,14 +13,14 @@
 		error,
 		title,
 		ondismiss,
-		onupgrade
+		onopensettings
 	}: {
 		insight: AiResult | null;
 		running: boolean;
 		error: RpcError | null;
 		title: string;
 		ondismiss: () => void;
-		onupgrade: () => void;
+		onopensettings: () => void;
 	} = $props();
 
 	let data = $derived(insight?.result.data ?? {});
@@ -42,15 +45,15 @@
 {#if insight || error || running}
 	<aside class="insight">
 		<div class="bar">
-			<Icon icon={SparklesIcon} size="var(--icon-sm)" class="crest" />
+			<Icon icon={SparkleIcon} size="var(--icon-sm)" class="crest" />
 			<span class="eyebrow">{title}</span>
 			{#if insight}
 				<span class="meta">
-					{insight.result.model} · {insight.result.tookMs}ms · {insight.result.remaining} left
+					{insight.result.model} · {insight.result.tookMs}ms
 				</span>
 			{/if}
 			<button class="close" onclick={ondismiss} aria-label="Close">
-				<Icon icon={Cancel01Icon} size="15" />
+				<Icon icon={XIcon} size="15" />
 			</button>
 		</div>
 
@@ -58,7 +61,7 @@
 			{#if running}
 				<p class="note">Thinking…</p>
 			{:else if error}
-				<Problem {error} {onupgrade} />
+				<Problem {error} {onopensettings} />
 			{:else}
 				{#if summary}
 					<p class="summary">{summary}</p>
@@ -66,7 +69,7 @@
 
 				{#if destructive}
 					<p class="destructive">
-						<Icon icon={Alert02Icon} size="14" />
+						<Icon icon={WarningIcon} size="14" />
 						This statement modifies data or schema.
 					</p>
 				{/if}
@@ -113,7 +116,7 @@
 					<!-- Shown after the fact as well as before, so what was shared is
 					     always checkable next to what came of it. -->
 					<p class="sent">
-						<Icon icon={ShieldKeyIcon} size="12" />
+						<Icon icon={ShieldCheckIcon} size="12" />
 						Sent {insight.summary}{insight.disclosure.includesData ? ' · included row values' : ' · no row values'}
 					</p>
 				{/if}

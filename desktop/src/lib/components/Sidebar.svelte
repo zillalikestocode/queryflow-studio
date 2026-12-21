@@ -1,19 +1,17 @@
 <script lang="ts">
 	import Icon from './Icon.svelte';
-	import {
-		Database01Icon,
-		PlugSocketIcon,
-		Unlink02Icon,
-		BookmarkCheck01Icon,
-	} from '@hugeicons/core-free-icons';
-	import AccountPanel from './AccountPanel.svelte';
+	import DatabaseIcon from 'phosphor-svelte/lib/DatabaseIcon';
+	import PlugsIcon from 'phosphor-svelte/lib/PlugsIcon';
+	import LinkBreakIcon from 'phosphor-svelte/lib/LinkBreakIcon';
+	import BookmarkSimpleIcon from 'phosphor-svelte/lib/BookmarkSimpleIcon';
+	import AiStatus from './AiStatus.svelte';
 	import Mark from './Mark.svelte';
 	import FilterPanel from './FilterPanel.svelte';
 	import HistoryPanel from './HistoryPanel.svelte';
 	import SavedConnections from './SavedConnections.svelte';
 	import SchemaTree from './SchemaTree.svelte';
 	import type {
-		AccountStatus,
+		AiSettings,
 		Database,
 		Filter,
 		HistoryEntry,
@@ -48,12 +46,8 @@
 		filters,
 		filterEnabled,
 		onapplyfilters,
-		account,
-		accountBusy,
-		onopensignin,
-		onsignout,
-		onopenupgrade,
-		onopenaccount,
+		aiSettings,
+		onopensettings,
 		width = $bindable()
 	}: {
 		dsn: string;
@@ -80,12 +74,8 @@
 		filters: Filter[];
 		filterEnabled: boolean;
 		onapplyfilters: (filters: Filter[]) => void;
-		account: AccountStatus | null;
-		accountBusy: string | null;
-		onopensignin: () => void;
-		onsignout: () => void;
-		onopenupgrade: () => void;
-		onopenaccount: () => void;
+		aiSettings: AiSettings | null;
+		onopensettings: () => void;
 		width: number;
 	} = $props();
 
@@ -129,7 +119,7 @@
 	<div class="connection">
 		{#if session}
 			<div class="live">
-				<span class="badge"><Icon icon={Database01Icon} size="var(--icon-sm)" /></span>
+				<span class="badge"><Icon icon={DatabaseIcon} size="var(--icon-sm)" /></span>
 				<div class="who">
 					<span class="host" title={target(dsn)}>{target(dsn)}</span>
 					{#if schema?.version}
@@ -137,7 +127,7 @@
 					{/if}
 				</div>
 				<button class="icon-btn" onclick={ondisconnect} title="Disconnect" aria-label="Disconnect">
-					<Icon icon={Unlink02Icon} size="16" />
+					<Icon icon={LinkBreakIcon} size="16" />
 				</button>
 			</div>
 		{:else}
@@ -153,11 +143,11 @@
 			/>
 			<div class="actions">
 				<button class="btn primary" data-tour="connect" onclick={onconnect} disabled={connecting || !dsn.trim()}>
-					<Icon icon={PlugSocketIcon} size="var(--icon-sm)" />
+					<Icon icon={PlugsIcon} size="var(--icon-sm)" />
 					{connecting ? 'Connecting' : 'Connect'}
 				</button>
 				<button class="btn" data-tour="save" onclick={onsave} disabled={saving || !dsn.trim()} title="Save this connection">
-					<Icon icon={BookmarkCheck01Icon} size="var(--icon-sm)" />
+					<Icon icon={BookmarkSimpleIcon} size="var(--icon-sm)" />
 					{saving ? 'Saving' : 'Save'}
 				</button>
 			</div>
@@ -195,7 +185,7 @@
 		/>
 	</div>
 
-	<AccountPanel status={account} busy={accountBusy} onopen={onopensignin} {onsignout} onupgrade={onopenupgrade} onmanage={onopenaccount} />
+	<AiStatus settings={aiSettings} onopen={onopensettings} />
 	<!-- svelte-ignore a11y_no_static_element_interactions -->
 	<div
 		class="grip"

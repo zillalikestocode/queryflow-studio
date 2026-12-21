@@ -142,48 +142,19 @@ export type Call<T> = {
  */
 const hasBridge = typeof window !== 'undefined' && '__TAURI_INTERNALS__' in window;
 
-export type AccountUser = {
-	id: string;
-	email: string;
-	displayName?: string;
-	avatarUrl?: string;
+export type AiProvider = 'openai' | 'openrouter';
+
+/** The key never comes back from core; `configured` is all the UI learns about it. */
+export type AiSettings = {
+	configured: boolean;
+	provider: AiProvider | '';
+	model: string;
 };
 
-export type Entitlement = {
-	planId: string;
-	tier: string;
-	status: string;
-	promptCount: number;
-	promptLimit: number;
-	/** ISO timestamp. Present when access has a known end: cancelled, or a prepaid period. */
-	expiresAt?: string;
-};
-
-export type Plan = {
-	id: string;
-	tier: string;
-	name: string;
-	description: string;
-	/** ISO currency -> decimal string. Absent on plans that are not for sale. */
-	prices?: Record<string, string>;
-	billingInterval?: string;
-	/** -1 means unlimited. */
-	promptLimitMonthly: number;
-};
-
-export type Checkout = {
-	url: string;
-	checkoutId: string;
-};
-
-export type AccountStatus = {
-	signedIn: boolean;
-	user?: AccountUser;
-	entitlement?: Entitlement;
-	remaining: number;
-	features?: string[];
-	offline: boolean;
-};
+export const AI_PROVIDERS: { id: AiProvider; name: string; defaultModel: string; keyUrl: string }[] = [
+	{ id: 'openai', name: 'OpenAI', defaultModel: 'gpt-4.1-mini', keyUrl: 'https://platform.openai.com/api-keys' },
+	{ id: 'openrouter', name: 'OpenRouter', defaultModel: 'openai/gpt-4.1-mini', keyUrl: 'https://openrouter.ai/keys' }
+];
 
 export type Disclosure = {
 	tables: string[];
@@ -208,7 +179,6 @@ export type AiResult = {
 		feature: string;
 		model: string;
 		data: Record<string, unknown>;
-		remaining: number;
 		tookMs: number;
 	};
 	disclosure: Disclosure;

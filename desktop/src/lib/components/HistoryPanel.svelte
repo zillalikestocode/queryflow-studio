@@ -1,6 +1,11 @@
 <script lang="ts">
 	import Icon from './Icon.svelte';
-	import { ArrowDown01Icon, ArrowRight01Icon, Clock01Icon, Delete02Icon, Alert02Icon, Tick02Icon } from '@hugeicons/core-free-icons';
+	import CaretDownIcon from 'phosphor-svelte/lib/CaretDownIcon';
+	import CaretRightIcon from 'phosphor-svelte/lib/CaretRightIcon';
+	import ClockCounterClockwiseIcon from 'phosphor-svelte/lib/ClockCounterClockwiseIcon';
+	import TrashIcon from 'phosphor-svelte/lib/TrashIcon';
+	import WarningIcon from 'phosphor-svelte/lib/WarningIcon';
+	import CheckIcon from 'phosphor-svelte/lib/CheckIcon';
 	import type { HistoryEntry } from '$lib/rpc';
 
 	let {
@@ -63,13 +68,13 @@
 <section class="panel" class:collapsed={!open}>
 	<div class="head">
 		<button class="toggle" onclick={() => (open = !open)}>
-			<Icon icon={open ? ArrowDown01Icon : ArrowRight01Icon} size="14" class="chev" />
-			<Icon icon={Clock01Icon} size="var(--icon-sm)" />
+			<Icon icon={open ? CaretDownIcon : CaretRightIcon} size="14" class="chev" />
+			<Icon icon={ClockCounterClockwiseIcon} size="var(--icon-sm)" />
 			<span class="eyebrow">History</span>
 		</button>
 		{#if open && entries.length > 0}
 			<button class="clear" onclick={onclear} title="Clear history" aria-label="Clear history">
-					<Icon icon={Delete02Icon} size="13" />
+					<Icon icon={TrashIcon} size="13" />
 				</button>
 		{/if}
 	</div>
@@ -100,7 +105,7 @@
 						>
 							<span class="sql">{preview(entry.sql)}</span>
 							<span class="meta">
-								<Icon icon={entry.errorCode ? Alert02Icon : Tick02Icon} size="11" class="verdict" />
+								<Icon icon={entry.errorCode ? WarningIcon : CheckIcon} size="11" class="verdict" />
 								<span class="clock">{clockOf(entry.startedAt)}</span>
 								<span class="outcome">{outcome(entry)}</span>
 								<span class="took">{entry.durationMs}ms</span>

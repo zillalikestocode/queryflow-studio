@@ -10,7 +10,7 @@
 			{ target: 'dsn', title: 'Paste a connection string', body: 'postgres://… or host=… user=… form. It never leaves this machine.' },
 			{ target: 'connect', title: 'Connect', body: 'Opens the database and loads its tables into the sidebar.' },
 			{ target: 'save', title: 'Save it for next time', body: 'Saved connections live in your OS keychain and show up below.' },
-			{ target: 'account', title: 'Sign in for AI features', body: 'Ask, Explain and Describe need an account. Everything else works without one.' }
+			{ target: 'ai', title: 'Add your AI key', body: 'Ask, Explain and Describe use your own OpenAI or OpenRouter key. Everything else works without one.' }
 		],
 		work: [
 			{ target: 'schema', title: 'Your tables', body: 'Click one to browse, sort, filter and edit its rows.' },

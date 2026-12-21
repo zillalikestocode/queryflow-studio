@@ -1,6 +1,7 @@
 <script lang="ts">
 	import Icon from './Icon.svelte';
-	import { Alert02Icon, Loading03Icon } from '@hugeicons/core-free-icons';
+	import WarningIcon from 'phosphor-svelte/lib/WarningIcon';
+	import CircleNotchIcon from 'phosphor-svelte/lib/CircleNotchIcon';
 	import type { ResultSet, RpcError } from '$lib/rpc';
 
 	let {
@@ -20,10 +21,10 @@
 <footer class:running>
 	<span class="slot">
 		{#if running}
-			<Icon icon={Loading03Icon} size="12" class="spin" />
+			<Icon icon={CircleNotchIcon} size="12" class="spin" />
 			Executing
 		{:else if error}
-			<Icon icon={Alert02Icon} size="12" />
+			<Icon icon={WarningIcon} size="12" />
 			<span class="fail">{error.code}</span>
 		{:else if result}
 			<span class="pip on"></span>

@@ -1,16 +1,14 @@
 ---
 import Icon from './Icon.astro';
 import Mark from './Mark.astro';
-import {
-	AppleIcon,
-	ComputerIcon,
-	ComputerTerminal01Icon,
-	CopyIcon,
-	Database01Icon,
-	FlashIcon,
-	SparklesIcon,
-	Tick01Icon
-} from '@hugeicons/core-free-icons';
+import AppleLogoIcon from '@phosphor-icons/core/regular/apple-logo.svg';
+import WindowsLogoIcon from '@phosphor-icons/core/regular/windows-logo.svg';
+import LinuxLogoIcon from '@phosphor-icons/core/regular/linux-logo.svg';
+import CopyIcon from '@phosphor-icons/core/regular/copy.svg';
+import DatabaseIcon from '@phosphor-icons/core/regular/database.svg';
+import LightningIcon from '@phosphor-icons/core/regular/lightning.svg';
+import SparkleIcon from '@phosphor-icons/core/regular/sparkle.svg';
+import CheckIcon from '@phosphor-icons/core/regular/check.svg';
 
 // Same command as the "is damaged" fix in Get.astro — clears only the
 // quarantine flag rather than -cr's broader recursive strip, since that's
@@ -85,9 +83,9 @@ const rows = [
 		     always leads to the full list. -->
 		<div class="cta">
 			<a class="btn primary" id="primary-dl" href="#get" data-platform="mac-arm">
-				<span class="os mac"><Icon icon={AppleIcon} size={16} /></span>
-				<span class="os win" hidden><Icon icon={ComputerIcon} size={16} /></span>
-				<span class="os lin" hidden><Icon icon={ComputerTerminal01Icon} size={16} /></span>
+				<span class="os mac"><Icon icon={AppleLogoIcon} size={16} /></span>
+				<span class="os win" hidden><Icon icon={WindowsLogoIcon} size={16} /></span>
+				<span class="os lin" hidden><Icon icon={LinuxLogoIcon} size={16} /></span>
 				<span id="primary-label">Download for macOS</span>
 			</a>
 			<a class="btn" href="#get">All downloads</a>
@@ -110,7 +108,7 @@ const rows = [
 				<pre class="q-cmd mono" id="quarantine-cmd" aria-label={XATTR_COMMAND}><span class="q-prompt" aria-hidden="true">$ </span><span class="q-bin">xattr</span> <span class="q-arg">-d com.apple.quarantine</span> <span class="q-str">"/Applications/QueryFlow Studio.app"</span></pre>
 				<button type="button" class="q-copy mono" id="copy-quarantine">
 					<span class="icon-copy"><Icon icon={CopyIcon} size={12} /></span>
-					<span class="icon-tick" hidden><Icon icon={Tick01Icon} size={12} /></span>
+					<span class="icon-tick" hidden><Icon icon={CheckIcon} size={12} /></span>
 					<span class="q-copy-label">Copy</span>
 				</button>
 			</div>
@@ -122,7 +120,7 @@ const rows = [
 			<span class="lights" aria-hidden="true"><i></i><i></i><i></i></span>
 			<span class="path"><span class="dot"></span>commerce / public / customers</span>
 			<span class="took">
-				<Icon icon={FlashIcon} size={12} />
+				<Icon icon={LightningIcon} size={12} />
 				38 ms
 			</span>
 		</figcaption>
@@ -159,7 +157,7 @@ const rows = [
 		</div>
 
 		<figcaption class="foot mono">
-			<span><Icon icon={Database01Icon} size={12} /> 19 rows</span>
+			<span><Icon icon={DatabaseIcon} size={12} /> 19 rows</span>
 			<span class="hint">Click a column to sort — this grid is live</span>
 		</figcaption>
 
@@ -167,7 +165,7 @@ const rows = [
 		     shown as an artifact in the window, not as a badge next to it. -->
 		<div class="insight">
 			<div class="insight-head mono">
-				<Icon icon={SparklesIcon} size={12} />
+				<Icon icon={SparkleIcon} size={12} />
 				<span>Describe this table</span>
 				<span class="sent">Sent: 1 table, 7 columns, 0 rows</span>
 			</div>

@@ -2,13 +2,12 @@
 	import QueryEditor, { DEFAULT_HEIGHT as EDITOR_HEIGHT } from '$lib/components/QueryEditor.svelte';
 	import ResultGrid from '$lib/components/ResultGrid.svelte';
 	import AskPanel from '$lib/components/AskPanel.svelte';
-	import SignInDialog from '$lib/components/SignInDialog.svelte';
-	import UpgradeDialog from '$lib/components/UpgradeDialog.svelte';
-	import AccountDialog from '$lib/components/AccountDialog.svelte';
+	import SettingsDialog from '$lib/components/SettingsDialog.svelte';
 	import UpdateToast from '$lib/components/UpdateToast.svelte';
 	import Tour from '$lib/components/Tour.svelte';
 	import Icon from '$lib/components/Icon.svelte';
-	import { PlugSocketIcon, SidebarLeft01Icon } from '@hugeicons/core-free-icons';
+	import PlugsIcon from 'phosphor-svelte/lib/PlugsIcon';
+	import SidebarSimpleIcon from 'phosphor-svelte/lib/SidebarSimpleIcon';
 	import { checkForUpdate } from '$lib/updater.svelte';
 	import Insight from '$lib/components/Insight.svelte';
 	import Notice from '$lib/components/Notice.svelte';
@@ -23,10 +22,8 @@
 		usingFixtures,
 		call,
 		rpc,
-		type AccountStatus,
+		type AiSettings,
 		type AiPreview,
-		type Checkout,
-		type Plan,
 		type AiResult,
 		type Database,
 		type Filter,
@@ -94,21 +91,8 @@
 	let history = $state<HistoryEntry[]>([]);
 	let loadingHistory = $state(true);
 
-	let account = $state<AccountStatus | null>(null);
-	let accountBusy = $state<string | null>(null);
-	let signInId: string | null = null;
-	let signInOpen = $state(false);
-
-	let upgradeOpen = $state(false);
-	let plans = $state<Plan[]>([]);
-	let plansLoading = $state(false);
-	let checkoutBusy = $state<string | null>(null);
-	let checkout = $state<Checkout | null>(null);
-	let upgradeProblem = $state<RpcError | null>(null);
-	let upgradePoll: ReturnType<typeof setInterval> | null = null;
-
-	let accountOpen = $state(false);
-	let accountProblem = $state<RpcError | null>(null);
+	let aiSettings = $state<AiSettings | null>(null);
+	let settingsOpen = $state(false);
 
 	let profiles = $state<Profile[]>([]);
 	let loadingProfiles = $state(true);
@@ -133,7 +117,7 @@
 
 	loadProfiles();
 	loadHistory();
-	loadAccount();
+	loadAiSettings();
 	// Quiet: a failed check at launch is a console line, never a dialog.
 	checkForUpdate(true);
 
@@ -167,11 +151,12 @@
 	let insightBusy = $state(false);
 	let insightTitle = $state('');
 
-	let aiReady = $derived(!!session && account?.signedIn === true);
+	let aiConfigured = $derived(aiSettings?.configured === true);
+	let aiReady = $derived(!!session && aiConfigured);
 
 	// Explain on a query tab, describe on a table tab. The feature is decided
-	// here from what is open, never passed in from a control — same reason the
-	// cloud reads it from the registry rather than the request body.
+	// here from what is open, never passed in from a control, so a stale
+	// button can't ask the wrong question of the open tab.
 	async function runInsight() {
 		if (!active || !session || insightBusy) return;
 
@@ -210,149 +195,14 @@
 		activeId = tab.id;
 	}
 
-	async function loadAccount() {
+	async function loadAiSettings() {
 		try {
-			account = await rpc<AccountStatus>('account_status');
+			aiSettings = await rpc<AiSettings>('ai_settings_get');
 		} catch (err) {
-			account = { signedIn: false, remaining: 0, offline: false };
-			console.error('account status', err);
-		}
-	}
-
-	/**
-	 * Sign-in blocks in the sidecar until the browser comes back, so the call
-	 * id is kept and handed to `cancel` — otherwise pressing the button again
-	 * would leave the first attempt holding its loopback port for five minutes.
-	 */
-	async function signIn(provider: 'google') {
-		if (accountBusy) return;
-		accountBusy = provider;
-
-		const pending = call<AccountStatus>('sign_in', { provider });
-		signInId = pending.id;
-
-		try {
-			account = await pending.promise;
-			signInOpen = false;
-		} catch (err) {
-			const problem = asRpcError(err);
-			if (problem.code !== 'canceled') {
-				notice = { title: 'Could not sign in', error: problem };
-			}
-		} finally {
-			accountBusy = null;
-			signInId = null;
-		}
-	}
-
-	// Every upgrade entry point lands here. A signed-out user is sent to sign
-	// in first: checkout needs an account to attach the subscription to.
-	async function openUpgrade() {
-		if (!account?.signedIn) {
-			signInOpen = true;
-			return;
-		}
-		upgradeOpen = true;
-		upgradeProblem = null;
-		checkout = null;
-		if (plans.length) return;
-
-		plansLoading = true;
-		try {
-			plans = (await rpc<{ plans: Plan[] }>('list_plans')).plans;
-		} catch (err) {
-			upgradeProblem = asRpcError(err);
-		} finally {
-			plansLoading = false;
-		}
-	}
-
-	async function startCheckout(planId: string) {
-		checkoutBusy = planId;
-		upgradeProblem = null;
-		try {
-			checkout = await rpc<Checkout>('start_checkout', { planId });
-			watchForUpgrade();
-		} catch (err) {
-			upgradeProblem = asRpcError(err);
-		} finally {
-			checkoutBusy = null;
-		}
-	}
-
-	// Payment finishes in the browser and reaches the cloud through a webhook,
-	// so the only way to notice is to ask again. Every 4s for two minutes
-	// covers a slow card form without hammering /v1/me forever if the user
-	// abandoned the page; "check now" in the dialog covers the rest.
-	function watchForUpgrade() {
-		stopWatching();
-		const before = account?.entitlement?.planId;
-		let ticks = 0;
-		upgradePoll = setInterval(async () => {
-			ticks += 1;
-			await loadAccount();
-			if (account?.entitlement?.planId !== before || ticks >= 30) {
-				stopWatching();
-				if (account?.entitlement?.planId !== before) {
-					upgradeOpen = false;
-					checkout = null;
-				}
-			}
-		}, 4000);
-	}
-
-	function stopWatching() {
-		if (upgradePoll) clearInterval(upgradePoll);
-		upgradePoll = null;
-	}
-
-	function closeUpgrade() {
-		upgradeOpen = false;
-		checkout = null;
-		stopWatching();
-	}
-
-	// The cancel RPC hands back the refreshed status, so the dialog redraws
-	// from one round trip; a failure stays inside the dialog next to the
-	// button that caused it rather than as a global notice.
-	async function cancelSubscription() {
-		accountBusy = 'cancel';
-		accountProblem = null;
-		try {
-			account = await rpc<AccountStatus>('cancel_subscription');
-		} catch (err) {
-			accountProblem = asRpcError(err);
-		} finally {
-			accountBusy = null;
-		}
-	}
-
-	async function signOut() {
-		accountBusy = 'signout';
-		try {
-			account = await rpc<AccountStatus>('sign_out');
-		} catch (err) {
-			notice = { title: 'Could not sign out', error: asRpcError(err) };
-		} finally {
-			accountBusy = null;
-		}
-	}
-
-	async function requestSignInCode(email: string) {
-		accountBusy = 'code';
-		try {
-			await rpc('request_sign_in_code', { email });
-		} finally {
-			accountBusy = null;
-		}
-	}
-
-	async function verifySignInCode(email: string, code: string) {
-		accountBusy = 'verify';
-		try {
-			account = await rpc<AccountStatus>('verify_sign_in_code', { email, code });
-		} finally {
-			accountBusy = null;
+			// A keychain read failure leaves AI looking unconfigured; the user can
+			// still open Settings and see the real error on save.
+			aiSettings = { configured: false, provider: '', model: '' };
+			console.error('ai settings', err);
 		}
 	}
 
@@ -845,7 +695,6 @@
 	}
 
 	async function cancel() {
-		if (signInId) await rpc('cancel', { requestId: signInId });
 		if (active?.inflightId) await rpc('cancel', { requestId: active.inflightId });
 	}
 </script>
@@ -878,15 +727,8 @@
 		filters={active.filter}
 		filterEnabled={active.kind === 'table'}
 		onapplyfilters={applyFilters}
-		{account}
-		{accountBusy}
-		onopensignin={() => (signInOpen = true)}
-		onsignout={signOut}
-		onopenupgrade={openUpgrade}
-		onopenaccount={() => {
-			accountOpen = true;
-			accountProblem = null;
-		}}
+		{aiSettings}
+		onopensettings={() => (settingsOpen = true)}
 	/>
 	{/if}
 
@@ -896,7 +738,7 @@
 			     none of it is shown. The drag region stays: with the tab bar gone
 			     this is the only place left to grab the window. -->
 			<div class="connect-first" data-tauri-drag-region>
-				<span class="glyph"><Icon icon={PlugSocketIcon} size="28" /></span>
+				<span class="glyph"><Icon icon={PlugsIcon} size="28" /></span>
 				<p class="headline">Connect to a database first</p>
 				<p class="hint">
 					Enter a connection string in the sidebar, or open a saved connection. Everything you do
@@ -904,7 +746,7 @@
 				</p>
 				{#if !sidebarOpen}
 					<button class="btn" onclick={() => (sidebarOpen = true)}>
-						<Icon icon={SidebarLeft01Icon} size="15" />
+						<Icon icon={SidebarSimpleIcon} size="15" />
 						Show sidebar
 					</button>
 				{/if}
@@ -940,13 +782,12 @@
 
 		<AskPanel
 			connected={!!session}
-			signedIn={account?.signedIn === true}
-			samplesAllowed={['pro', 'team', 'enterprise'].includes(account?.entitlement?.tier ?? 'free')}
+			configured={aiConfigured}
 			tableName={askTable}
 			onpreview={aiPreview}
 			onrun={aiRun}
 			onuse={useSql}
-			onupgrade={openUpgrade}
+			onopensettings={() => (settingsOpen = true)}
 		/>
 
 		{#if active.kind === 'query'}
@@ -983,7 +824,7 @@
 				insight = null;
 				insightError = null;
 			}}
-			onupgrade={openUpgrade}
+			onopensettings={() => (settingsOpen = true)}
 		/>
 
 		{#if exported}
@@ -1001,43 +842,14 @@
 		/>
 		{/if}
 	</main>
-	<SignInDialog
-		open={signInOpen}
-		busy={accountBusy}
-		onsignin={signIn}
-		onrequestcode={requestSignInCode}
-		onverifycode={verifySignInCode}
-		onclose={() => (signInOpen = false)}
-	/>
-
-	<UpgradeDialog
-		open={upgradeOpen}
-		{plans}
-		loading={plansLoading}
-		currentTier={account?.entitlement?.tier ?? 'free'}
-		busy={checkoutBusy}
-		{checkout}
-		problem={upgradeProblem}
-		onchoose={startCheckout}
-		onrefresh={loadAccount}
-		onclose={closeUpgrade}
-	/>
-
-	<AccountDialog
-		open={accountOpen}
-		status={account}
-		busy={accountBusy}
-		problem={accountProblem}
-		onupgrade={() => {
-			accountOpen = false;
-			openUpgrade();
+	<SettingsDialog
+		open={settingsOpen}
+		settings={aiSettings}
+		onsaved={(s) => {
+			aiSettings = s;
+			settingsOpen = false;
 		}}
-		oncancel={cancelSubscription}
-		onsignin={() => {
-			accountOpen = false;
-			signInOpen = true;
-		}}
-		onclose={() => (accountOpen = false)}
+		onclose={() => (settingsOpen = false)}
 	/>
 
 	<UpdateToast />
