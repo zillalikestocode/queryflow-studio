@@ -1,6 +1,7 @@
 <script lang="ts">
 	import Icon from './Icon.svelte';
-	import { Cancel01Icon, Loading03Icon } from '@hugeicons/core-free-icons';
+	import XIcon from 'phosphor-svelte/lib/XIcon';
+	import CircleNotchIcon from 'phosphor-svelte/lib/CircleNotchIcon';
 	import { AI_PROVIDERS, asRpcError, rpc, usingFixtures, type AiProvider, type AiSettings, type RpcError } from '$lib/rpc';
 	import { updater, checkForUpdate, installAndRestart, loadVersion } from '$lib/updater.svelte';
 
@@ -94,7 +95,7 @@
 	<!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
 	<div class="dialog" role="dialog" aria-modal="true" aria-label="Settings" tabindex="-1">
 		<button class="dismiss" onclick={onclose} disabled={!!busy} aria-label="Close">
-			<Icon icon={Cancel01Icon} size="16" />
+			<Icon icon={XIcon} size="16" />
 		</button>
 
 		<h2>Settings</h2>
@@ -175,7 +176,7 @@
 					</button>
 				{:else if updater.state === 'downloading'}
 					<span class="muted spin-row">
-						<span class="spin"><Icon icon={Loading03Icon} size="14" /></span>
+						<span class="spin"><Icon icon={CircleNotchIcon} size="14" /></span>
 						{updater.progress ? `Downloading ${updater.version} · ${updater.progress}%` : `Downloading ${updater.version}…`}
 					</span>
 				{:else}

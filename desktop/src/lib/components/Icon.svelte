@@ -1,29 +1,28 @@
 <script lang="ts">
-	import { HugeiconsIcon } from '@hugeicons/svelte';
-	import type { IconSvgElement } from '@hugeicons/svelte';
+	import type { Component } from 'svelte';
+	import type { IconComponentProps } from 'phosphor-svelte';
 
-	// One wrapper so stroke weight and sizing are decided once. HugeIcons
-	// defaults to 1.5, which is heavy next to 11–13px UI text; 1.7 at these
-	// sizes matches the type colour rather than shouting over it.
+	// One wrapper so weight and sizing are decided once. Every icon in the app
+	// sits beside a label or inside a labelled button, so the SVG is hidden from
+	// assistive tech here rather than at each call site (Phosphor's own default
+	// is role="img" with no name, which reads out as an unlabelled image).
 	let {
-		icon,
+		icon: Glyph,
 		size = 'var(--icon)',
-		strokeWidth = 1.7,
-		color = 'currentColor',
+		weight = 'regular',
 		class: className = ''
 	}: {
-		icon: IconSvgElement;
+		icon: Component<IconComponentProps>;
 		size?: string | number;
-		strokeWidth?: number;
-		color?: string;
+		weight?: IconComponentProps['weight'];
 		class?: string;
 	} = $props();
 </script>
 
-<HugeiconsIcon {icon} {size} {strokeWidth} {color} class="hg {className}" />
+<Glyph {size} {weight} role={undefined} aria-hidden="true" class="ph {className}" />
 
 <style>
-	:global(svg.hg) {
+	:global(svg.ph) {
 		flex: none;
 		display: block;
 	}

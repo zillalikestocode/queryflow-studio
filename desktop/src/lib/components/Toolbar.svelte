@@ -1,22 +1,20 @@
 <script lang="ts">
 	import Icon from './Icon.svelte';
-	import {
-		PlayIcon,
-		StopIcon,
-		DownloadIcon,
-		RefreshIcon,
-		SparklesIcon,
-		ArrowLeftDoubleIcon,
-		ArrowLeft01Icon,
-		ArrowRight01Icon,
-		FloppyDiskIcon,
-		ArrowTurnBackwardIcon,
-		CheckmarkCircle02Icon,
-		FilterIcon,
-		LockIcon,
-		SquareUnlock02Icon,
-		GitCommitIcon
-	} from '@hugeicons/core-free-icons';
+	import PlayIcon from 'phosphor-svelte/lib/PlayIcon';
+	import StopIcon from 'phosphor-svelte/lib/StopIcon';
+	import DownloadSimpleIcon from 'phosphor-svelte/lib/DownloadSimpleIcon';
+	import ArrowClockwiseIcon from 'phosphor-svelte/lib/ArrowClockwiseIcon';
+	import SparkleIcon from 'phosphor-svelte/lib/SparkleIcon';
+	import CaretDoubleLeftIcon from 'phosphor-svelte/lib/CaretDoubleLeftIcon';
+	import CaretLeftIcon from 'phosphor-svelte/lib/CaretLeftIcon';
+	import CaretRightIcon from 'phosphor-svelte/lib/CaretRightIcon';
+	import FloppyDiskIcon from 'phosphor-svelte/lib/FloppyDiskIcon';
+	import ArrowUUpLeftIcon from 'phosphor-svelte/lib/ArrowUUpLeftIcon';
+	import CheckCircleIcon from 'phosphor-svelte/lib/CheckCircleIcon';
+	import FunnelIcon from 'phosphor-svelte/lib/FunnelIcon';
+	import LockIcon from 'phosphor-svelte/lib/LockIcon';
+	import LockOpenIcon from 'phosphor-svelte/lib/LockOpenIcon';
+	import GitCommitIcon from 'phosphor-svelte/lib/GitCommitIcon';
 	import { compactCount, pageRange } from '$lib/format';
 	import { summarise } from '$lib/filters';
 	import type { Tab } from '$lib/tabs';
@@ -97,7 +95,7 @@
 				onclick={() => (tab.readOnly = !tab.readOnly)}
 				title="Refuse statements that write"
 			>
-				<Icon icon={tab.readOnly ? LockIcon : SquareUnlock02Icon} size="13" />
+				<Icon icon={tab.readOnly ? LockIcon : LockOpenIcon} size="13" />
 				Read only
 			</button>
 			<button
@@ -125,7 +123,7 @@
 				{tab.saving ? 'Saving' : 'Save'}
 			</button>
 			<button onclick={onrevert} disabled={tab.saving}>
-				<Icon icon={ArrowTurnBackwardIcon} size="var(--icon-sm)" />
+				<Icon icon={ArrowUUpLeftIcon} size="var(--icon-sm)" />
 				Revert
 			</button>
 		{/if}
@@ -135,7 +133,7 @@
 				<span class="shown">{pageRange(tab.offset, shown)}</span>
 				{#if tab.filter.length > 0}
 					<span class="filtered" title={summarise(tab.filter)}>
-						<Icon icon={FilterIcon} size="12" />
+						<Icon icon={FunnelIcon} size="12" />
 						{tab.filter.length}
 					</span>
 				{:else if tab.estimated >= 0}
@@ -164,30 +162,30 @@
 				class="step"
 				onclick={() => onpage(0)}
 				disabled={!hasPrev || tab.running}
-				title="First page"><Icon icon={ArrowLeftDoubleIcon} size="14" /></button
+				title="First page"><Icon icon={CaretDoubleLeftIcon} size="14" /></button
 			>
 			<button
 				class="step"
 				onclick={() => onpage(tab.offset - 100)}
 				disabled={!hasPrev || tab.running}
-				title="Previous page"><Icon icon={ArrowLeft01Icon} size="14" /></button
+				title="Previous page"><Icon icon={CaretLeftIcon} size="14" /></button
 			>
 			<button
 				class="step"
 				onclick={() => onpage(tab.offset + 100)}
 				disabled={!hasNext || tab.running}
-				title="Next page"><Icon icon={ArrowRight01Icon} size="14" /></button
+				title="Next page"><Icon icon={CaretRightIcon} size="14" /></button
 			>
 			<button onclick={onrun} disabled={!connected || tab.running}>
-				<Icon icon={RefreshIcon} size="var(--icon-sm)" />
+				<Icon icon={ArrowClockwiseIcon} size="var(--icon-sm)" />
 				{tab.running ? 'Loading' : 'Refresh'}
 			</button>
 			<button onclick={onexport} disabled={!connected || tab.running}>
-				<Icon icon={DownloadIcon} size="var(--icon-sm)" />
+				<Icon icon={DownloadSimpleIcon} size="var(--icon-sm)" />
 				Export
 			</button>
 			<button class="ai" onclick={oninsight} disabled={!aiReady || insightBusy} title="Describe this table">
-				<Icon icon={SparklesIcon} size="var(--icon-sm)" />
+				<Icon icon={SparkleIcon} size="var(--icon-sm)" />
 				{insightBusy ? 'Reading' : 'Describe'}
 			</button>
 		{:else}
@@ -197,23 +195,23 @@
 				</span>
 				{#if txState === 'open'}
 					<button class="commit" onclick={oncommit} disabled={tab.running}>
-						<Icon icon={CheckmarkCircle02Icon} size="var(--icon-sm)" />
+						<Icon icon={CheckCircleIcon} size="var(--icon-sm)" />
 						Commit
 					</button>
 				{/if}
 				<button class="rollback" onclick={onrollback} disabled={tab.running}>
-					<Icon icon={ArrowTurnBackwardIcon} size="var(--icon-sm)" />
+					<Icon icon={ArrowUUpLeftIcon} size="var(--icon-sm)" />
 					Roll back
 				</button>
 				<span class="gap"></span>
 			{/if}
 
 			<button class="ai" data-tour="insight" onclick={oninsight} disabled={!aiReady || insightBusy || !tab.sql.trim()} title="Explain this query">
-				<Icon icon={SparklesIcon} size="var(--icon-sm)" />
+				<Icon icon={SparkleIcon} size="var(--icon-sm)" />
 				{insightBusy ? 'Reading' : 'Explain'}
 			</button>
 			<button data-tour="export" onclick={onexport} disabled={!connected || tab.running || !tab.result}>
-				<Icon icon={DownloadIcon} size="var(--icon-sm)" />
+				<Icon icon={DownloadSimpleIcon} size="var(--icon-sm)" />
 				Export
 			</button>
 

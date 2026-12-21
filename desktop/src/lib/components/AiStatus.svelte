@@ -1,6 +1,6 @@
 <script lang="ts">
 	import Icon from './Icon.svelte';
-	import { SparklesIcon } from '@hugeicons/core-free-icons';
+	import SparkleIcon from 'phosphor-svelte/lib/SparkleIcon';
 	import { AI_PROVIDERS, type AiSettings } from '$lib/rpc';
 
 	let { settings, onopen }: { settings: AiSettings | null; onopen: () => void } = $props();
@@ -13,7 +13,7 @@
      there, so this row is useful whether or not AI is set up. -->
 <section class="ai" data-tour="ai">
 	<button class="row" onclick={onopen} title="Settings">
-		<span class="glyph" class:dim={!configured}><Icon icon={SparklesIcon} size="15" /></span>
+		<span class="glyph" class:dim={!configured}><Icon icon={SparkleIcon} size="15" /></span>
 		<span class="lines">
 			{#if configured}
 				<span class="title">AI · {name}</span>

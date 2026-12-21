@@ -1,12 +1,10 @@
 <script lang="ts">
 	import Icon from './Icon.svelte';
-	import {
-		Add01Icon,
-		Cancel01Icon,
-		Table01Icon,
-		SourceCodeIcon,
-		SidebarLeft01Icon
-	} from '@hugeicons/core-free-icons';
+	import PlusIcon from 'phosphor-svelte/lib/PlusIcon';
+	import XIcon from 'phosphor-svelte/lib/XIcon';
+	import TableIcon from 'phosphor-svelte/lib/TableIcon';
+	import CodeIcon from 'phosphor-svelte/lib/CodeIcon';
+	import SidebarSimpleIcon from 'phosphor-svelte/lib/SidebarSimpleIcon';
 	import type { Tab } from '$lib/tabs';
 
 	let {
@@ -36,26 +34,26 @@
 		aria-label={sidebarOpen ? 'Hide sidebar' : 'Show sidebar'}
 	>
 		<!-- {sidebarOpen ? '⇤' : '⇥'} -->
-    <Icon icon={SidebarLeft01Icon}/>
+    <Icon icon={SidebarSimpleIcon}/>
 	</button>
 
 	<div class="tabs">
 		{#each tabs as tab (tab.id)}
 			<div class="tab" class:active={tab.id === activeId}>
 				<button class="pick" onclick={() => onselect(tab.id)} title={tab.source.join(' / ') || tab.title}>
-					<Icon icon={tab.kind === 'table' ? Table01Icon : SourceCodeIcon} size="13" class="kind" />
+					<Icon icon={tab.kind === 'table' ? TableIcon : CodeIcon} size="13" class="kind" />
 					<span class="title">{tab.title}</span>
 					{#if tab.running}<span class="busy"></span>{/if}
 				</button>
 				<button class="close" onclick={() => onclose(tab.id)} aria-label="Close {tab.title}">
-					<Icon icon={Cancel01Icon} size="13" />
+					<Icon icon={XIcon} size="13" />
 				</button>
 			</div>
 		{/each}
 	</div>
 
 	<button class="add" onclick={onnew} aria-label="New query" title="New query">
-		<Icon icon={Add01Icon} size="15" />
+		<Icon icon={PlusIcon} size="15" />
 	</button>
 	<div class="drag" data-tauri-drag-region></div>
 </div>

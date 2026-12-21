@@ -1,11 +1,9 @@
 <script lang="ts">
 	import Icon from './Icon.svelte';
-	import {
-		Database01Icon,
-		PlugSocketIcon,
-		Unlink02Icon,
-		BookmarkCheck01Icon,
-	} from '@hugeicons/core-free-icons';
+	import DatabaseIcon from 'phosphor-svelte/lib/DatabaseIcon';
+	import PlugsIcon from 'phosphor-svelte/lib/PlugsIcon';
+	import LinkBreakIcon from 'phosphor-svelte/lib/LinkBreakIcon';
+	import BookmarkSimpleIcon from 'phosphor-svelte/lib/BookmarkSimpleIcon';
 	import AiStatus from './AiStatus.svelte';
 	import Mark from './Mark.svelte';
 	import FilterPanel from './FilterPanel.svelte';
@@ -121,7 +119,7 @@
 	<div class="connection">
 		{#if session}
 			<div class="live">
-				<span class="badge"><Icon icon={Database01Icon} size="var(--icon-sm)" /></span>
+				<span class="badge"><Icon icon={DatabaseIcon} size="var(--icon-sm)" /></span>
 				<div class="who">
 					<span class="host" title={target(dsn)}>{target(dsn)}</span>
 					{#if schema?.version}
@@ -129,7 +127,7 @@
 					{/if}
 				</div>
 				<button class="icon-btn" onclick={ondisconnect} title="Disconnect" aria-label="Disconnect">
-					<Icon icon={Unlink02Icon} size="16" />
+					<Icon icon={LinkBreakIcon} size="16" />
 				</button>
 			</div>
 		{:else}
@@ -145,11 +143,11 @@
 			/>
 			<div class="actions">
 				<button class="btn primary" data-tour="connect" onclick={onconnect} disabled={connecting || !dsn.trim()}>
-					<Icon icon={PlugSocketIcon} size="var(--icon-sm)" />
+					<Icon icon={PlugsIcon} size="var(--icon-sm)" />
 					{connecting ? 'Connecting' : 'Connect'}
 				</button>
 				<button class="btn" data-tour="save" onclick={onsave} disabled={saving || !dsn.trim()} title="Save this connection">
-					<Icon icon={BookmarkCheck01Icon} size="var(--icon-sm)" />
+					<Icon icon={BookmarkSimpleIcon} size="var(--icon-sm)" />
 					{saving ? 'Saving' : 'Save'}
 				</button>
 			</div>

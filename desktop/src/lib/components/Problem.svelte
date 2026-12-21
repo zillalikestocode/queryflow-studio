@@ -1,6 +1,6 @@
 <script lang="ts">
 	import Icon from './Icon.svelte';
-	import { Key01Icon } from '@hugeicons/core-free-icons';
+	import KeyIcon from 'phosphor-svelte/lib/KeyIcon';
 	import type { RpcError } from '$lib/rpc';
 
 	// One place turns an AI error into words. The codes that a settings change
@@ -17,7 +17,7 @@
 	const fixable: Record<string, string> = {
 		ai_not_configured: 'Set up an AI provider',
 		ai_key_invalid: 'Your API key was rejected',
-		ai_model_unsupported: "This model can't return structured answers"
+		ai_model_unsupported: "This model can't be used"
 	};
 
 	let title = $derived(fixable[error.code]);
@@ -25,7 +25,7 @@
 
 {#if title && onopensettings}
 	<div class="upsell" role="status">
-		<span class="glyph"><Icon icon={Key01Icon} size="15" /></span>
+		<span class="glyph"><Icon icon={KeyIcon} size="15" /></span>
 		<div class="text">
 			<strong>{title}</strong>
 			<span>{error.code === 'ai_not_configured' ? 'Add your OpenAI or OpenRouter key in Settings.' : error.message}</span>

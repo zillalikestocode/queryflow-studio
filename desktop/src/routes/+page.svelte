@@ -6,7 +6,8 @@
 	import UpdateToast from '$lib/components/UpdateToast.svelte';
 	import Tour from '$lib/components/Tour.svelte';
 	import Icon from '$lib/components/Icon.svelte';
-	import { PlugSocketIcon, SidebarLeft01Icon } from '@hugeicons/core-free-icons';
+	import PlugsIcon from 'phosphor-svelte/lib/PlugsIcon';
+	import SidebarSimpleIcon from 'phosphor-svelte/lib/SidebarSimpleIcon';
 	import { checkForUpdate } from '$lib/updater.svelte';
 	import Insight from '$lib/components/Insight.svelte';
 	import Notice from '$lib/components/Notice.svelte';
@@ -734,7 +735,7 @@
 			     none of it is shown. The drag region stays: with the tab bar gone
 			     this is the only place left to grab the window. -->
 			<div class="connect-first" data-tauri-drag-region>
-				<span class="glyph"><Icon icon={PlugSocketIcon} size="28" /></span>
+				<span class="glyph"><Icon icon={PlugsIcon} size="28" /></span>
 				<p class="headline">Connect to a database first</p>
 				<p class="hint">
 					Enter a connection string in the sidebar, or open a saved connection. Everything you do
@@ -742,7 +743,7 @@
 				</p>
 				{#if !sidebarOpen}
 					<button class="btn" onclick={() => (sidebarOpen = true)}>
-						<Icon icon={SidebarLeft01Icon} size="15" />
+						<Icon icon={SidebarSimpleIcon} size="15" />
 						Show sidebar
 					</button>
 				{/if}

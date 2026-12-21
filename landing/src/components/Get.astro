@@ -1,6 +1,9 @@
 ---
 import Icon from './Icon.astro';
-import { AppleIcon, ComputerIcon, ComputerTerminal01Icon, GithubIcon } from '@hugeicons/core-free-icons';
+import AppleLogoIcon from '@phosphor-icons/core/regular/apple-logo.svg';
+import WindowsLogoIcon from '@phosphor-icons/core/regular/windows-logo.svg';
+import LinuxLogoIcon from '@phosphor-icons/core/regular/linux-logo.svg';
+import GithubLogoIcon from '@phosphor-icons/core/regular/github-logo.svg';
 
 // Assets live on the GitHub Release the desktop workflow publishes. Their
 // names carry the version, so the page cannot know the exact URL at build
@@ -10,11 +13,11 @@ import { AppleIcon, ComputerIcon, ComputerTerminal01Icon, GithubIcon } from '@hu
 const releases = 'https://github.com/zillalikestocode/queryflow-releases/releases/latest';
 
 const builds = [
-	{ icon: AppleIcon, os: 'macOS', arch: 'Apple silicon', match: '_aarch64.dmg', platform: 'mac-arm' },
-	{ icon: AppleIcon, os: 'macOS', arch: 'Intel', match: '_x64.dmg', platform: 'mac-intel' },
-	{ icon: ComputerIcon, os: 'Windows', arch: 'x64 installer', match: '-setup.exe', platform: 'windows' },
-	{ icon: ComputerTerminal01Icon, os: 'Linux', arch: 'AppImage, x64', match: '.AppImage', platform: 'linux' },
-	{ icon: ComputerTerminal01Icon, os: 'Linux', arch: 'Debian / Ubuntu, x64', match: '.deb', platform: '' }
+	{ icon: AppleLogoIcon, os: 'macOS', arch: 'Apple silicon', match: '_aarch64.dmg', platform: 'mac-arm' },
+	{ icon: AppleLogoIcon, os: 'macOS', arch: 'Intel', match: '_x64.dmg', platform: 'mac-intel' },
+	{ icon: WindowsLogoIcon, os: 'Windows', arch: 'x64 installer', match: '-setup.exe', platform: 'windows' },
+	{ icon: LinuxLogoIcon, os: 'Linux', arch: 'AppImage, x64', match: '.AppImage', platform: 'linux' },
+	{ icon: LinuxLogoIcon, os: 'Linux', arch: 'Debian / Ubuntu, x64', match: '.deb', platform: '' }
 ];
 ---
 
@@ -48,7 +51,7 @@ const builds = [
 
 		<div class="tail reveal">
 			<a class="src" href={releases}>
-				<Icon icon={GithubIcon} size={15} />
+				<Icon icon={GithubLogoIcon} size={15} />
 				<span id="release-line">All releases and notes</span>
 			</a>
 			<p class="fine mono">

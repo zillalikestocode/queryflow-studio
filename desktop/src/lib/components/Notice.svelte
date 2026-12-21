@@ -1,6 +1,6 @@
 <script lang="ts">
 	import Icon from './Icon.svelte';
-	import { Alert02Icon } from '@hugeicons/core-free-icons';
+	import WarningIcon from 'phosphor-svelte/lib/WarningIcon';
 	import type { RpcError } from '$lib/rpc';
 
 	let {
@@ -24,7 +24,7 @@
 	<!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
 	<div class="notice" role="alertdialog" aria-label={notice.title} tabindex="-1">
 		<div class="head">
-			<span class="crest"><Icon icon={Alert02Icon} size="16" /></span>
+			<span class="crest"><Icon icon={WarningIcon} size="16" /></span>
 			<span class="code">{notice.error.code}</span>
 			<span class="title">{notice.title}</span>
 		</div>

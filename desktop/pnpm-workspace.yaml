@@ -1,7 +1,2 @@
 allowBuilds:
-  # Its only build script is a postinstall that prints a thank-you banner —
-  # read before deciding. Denied rather than approved: a dependency's install
-  # script runs with full user permissions, so the default of "no" should only
-  # be overridden for something that actually needs to build.
-  '@hugeicons/svelte': false
   esbuild: true

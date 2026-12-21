@@ -1,6 +1,8 @@
 <script lang="ts">
 	import Icon from './Icon.svelte';
-	import { BookmarkCheck01Icon, Delete02Icon, InboxIcon } from '@hugeicons/core-free-icons';
+	import BookmarkSimpleIcon from 'phosphor-svelte/lib/BookmarkSimpleIcon';
+	import TrashIcon from 'phosphor-svelte/lib/TrashIcon';
+	import TrayIcon from 'phosphor-svelte/lib/TrayIcon';
 	import type { Profile } from '$lib/rpc';
 
 	let {
@@ -37,7 +39,7 @@
 <section class="panel">
 	<div class="head">
 		<span class="label">
-			<Icon icon={BookmarkCheck01Icon} size="var(--icon-sm)" />
+			<Icon icon={BookmarkSimpleIcon} size="var(--icon-sm)" />
 			<span class="eyebrow">Connections</span>
 		</span>
 		{#if profiles.length}<span class="count">{profiles.length}</span>{/if}
@@ -47,21 +49,21 @@
 		{#if loading}
 			<p class="note">Reading saved connections…</p>
 		{:else if profiles.length === 0}
-			<p class="empty"><Icon icon={InboxIcon} size="22" /></p>
+			<p class="empty"><Icon icon={TrayIcon} size="22" /></p>
 			<p class="note">No saved connections yet. Enter a connection string above, then choose Save.</p>
 		{:else}
 			{#each profiles as profile (profile.id)}
 				<div class="entry">
 					<button class="open" onclick={() => onopen(profile)} disabled={busyId !== null}>
 						<span class="name">
-							<Icon icon={BookmarkCheck01Icon} size="var(--icon-sm)" class="saved" />
+							<Icon icon={BookmarkSimpleIcon} size="var(--icon-sm)" class="saved" />
 							{profile.name}
 						</span>
 						<span class="target">{target(profile)}</span>
 						<span class="used">{busyId === profile.id ? 'Opening…' : lastUsed(profile)}</span>
 					</button>
 					<button class="forget" onclick={() => onforget(profile)} title="Forget this connection" aria-label="Forget this connection">
-						<Icon icon={Delete02Icon} size="13" />
+						<Icon icon={TrashIcon} size="13" />
 					</button>
 				</div>
 			{/each}

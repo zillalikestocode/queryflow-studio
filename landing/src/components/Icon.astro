@@ -1,44 +1,21 @@
 ---
-// HugeIcons renders from plain arrays, so no framework runtime is needed —
-// the SVG is built at compile time and ships as markup.
+// Phosphor ships plain SVG files, and Astro turns an imported .svg into a
+// component, so icons are inlined at build time with no client JavaScript.
+import type { SvgComponent } from 'astro/types';
+
 interface Props {
-	icon: readonly (readonly [string, Record<string, string | number>])[];
+	icon: SvgComponent;
 	size?: number;
-	stroke?: number;
 	class?: string;
 }
 
-const { icon, size = 18, stroke = 1.6, class: className = '' } = Astro.props;
+const { icon: Glyph, size = 18, class: className = '' } = Astro.props;
 ---
 
-<svg
-	xmlns="http://www.w3.org/2000/svg"
-	viewBox="0 0 24 24"
-	width={size}
-	height={size}
-	fill="none"
-	stroke="currentColor"
-	stroke-width={stroke}
-	stroke-linecap="round"
-	stroke-linejoin="round"
-	class={className}
-	aria-hidden="true"
->
-	{icon.map(([tag, attrs]) => {
-		const props = { ...attrs } as Record<string, string | number>;
-		if (tag === 'path') return <path {...props} />;
-		if (tag === 'circle') return <circle {...props} />;
-		if (tag === 'rect') return <rect {...props} />;
-		if (tag === 'line') return <line {...props} />;
-		if (tag === 'ellipse') return <ellipse {...props} />;
-		if (tag === 'polyline') return <polyline {...props} />;
-		if (tag === 'polygon') return <polygon {...props} />;
-		return null;
-	})}
-</svg>
+<Glyph width={size} height={size} class:list={['ph', className]} aria-hidden="true" />
 
-<style>
-	svg {
+<style is:global>
+	svg.ph {
 		flex: none;
 		display: block;
 	}

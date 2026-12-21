@@ -1,12 +1,12 @@
 <script lang="ts">
 	import Icon from './Icon.svelte';
-	import {
-		PlugSocketIcon,
-		PlayIcon,
-		InboxIcon,
-		Loading03Icon,
-		CheckmarkCircle02Icon,ChevronDown, ChevronUp
-	} from '@hugeicons/core-free-icons';
+	import PlugsIcon from 'phosphor-svelte/lib/PlugsIcon';
+	import PlayIcon from 'phosphor-svelte/lib/PlayIcon';
+	import TrayIcon from 'phosphor-svelte/lib/TrayIcon';
+	import CircleNotchIcon from 'phosphor-svelte/lib/CircleNotchIcon';
+	import CheckCircleIcon from 'phosphor-svelte/lib/CheckCircleIcon';
+	import CaretDownIcon from 'phosphor-svelte/lib/CaretDownIcon';
+	import CaretUpIcon from 'phosphor-svelte/lib/CaretUpIcon';
 	import { cellClass, glyphOf, renderCell } from '$lib/datatype';
 	import type { ResultSet, RpcError } from '$lib/rpc';
 
@@ -106,12 +106,12 @@
 			</div>
 		{:else if running}
 			<div class="blank">
-				<span class="glyph spin"><Icon icon={Loading03Icon} size="26" /></span>
+				<span class="glyph spin"><Icon icon={CircleNotchIcon} size="26" /></span>
 				<p class="headline">Running</p>
 			</div>
 		{:else if !connected}
 			<div class="blank">
-				<span class="glyph"><Icon icon={PlugSocketIcon} size="26" /></span>
+				<span class="glyph"><Icon icon={PlugsIcon} size="26" /></span>
 				<p class="headline">Not connected</p>
 				<p class="hint">Enter a connection string in the sidebar, or open a saved connection.</p>
 			</div>
@@ -123,13 +123,13 @@
 			</div>
 		{:else if result.columns.length === 0}
 			<div class="affected">
-				<span class="glyph done"><Icon icon={CheckmarkCircle02Icon} size="24" /></span>
+				<span class="glyph done"><Icon icon={CheckCircleIcon} size="24" /></span>
 				<span class="figure">{result.rowsAffected}</span>
 				<span class="unit">{result.rowsAffected === 1 ? 'row affected' : 'rows affected'}</span>
 			</div>
 		{:else if result.rows.length === 0}
 			<div class="blank">
-				<span class="glyph"><Icon icon={InboxIcon} size="26" /></span>
+				<span class="glyph"><Icon icon={TrayIcon} size="26" /></span>
 				<p class="headline">No rows</p>
 				<p class="hint">The query ran without error and matched nothing.</p>
 			</div>
@@ -149,7 +149,7 @@
 											{column.name}
 											{#if keyColumns.includes(column.name)}<span class="pk">PK</span>{/if}
 											{#if sortBy === column.name}
-												<span class="arrow"><Icon icon={desc ?ChevronDown:ChevronUp} size="14" /></span>
+												<span class="arrow"><Icon icon={desc ?CaretDownIcon:CaretUpIcon} size="14" /></span>
 											{/if}
 										</span>
 										<span class="type">{column.dataType}</span>
