@@ -1,8 +1,9 @@
 ---
 import Icon from './Icon.astro';
-import LightningIcon from '@phosphor-icons/core/regular/lightning.svg';
-import PlugsIcon from '@phosphor-icons/core/regular/plugs.svg';
-import PackageIcon from '@phosphor-icons/core/regular/package.svg';
+import Sparks from './Sparks.astro';
+import Mark from './Mark.astro';
+import ArrowRightIcon from '@phosphor-icons/core/regular/arrow-right.svg';
+import FolderIcon from '@phosphor-icons/core/regular/folder.svg';
 
 // Measured against the previous browser-based build on the same machine and
 // the same database, not against a competitor — a comparison you cannot
@@ -15,6 +16,21 @@ const bars = [
 ];
 
 const most = Math.max(...bars.map((b) => b.browser));
+const csv = [
+	'id,email,country,orders',
+	'4f2a…c81,ada@lovelace.dev,GB,412',
+	'9b7e…22d,grace@hopper.mil,US,388',
+	'1c04…7fa,katherine@nasa.gov,US,305',
+	'7d31…9e0,joan@bletchley.uk,GB,291',
+	'e8a5…31b,annie@easley.gov,US,240',
+	'2f60…4ac,mary@jackson.gov,US,198',
+	'b143…8d2,dorothy@vaughan.gov,US,176',
+	'a077…5e9,evelyn@boyd.edu,CA,143',
+	'5c92…1f7,radia@perlman.net,US,131',
+	'3e18…6bb,barbara@liskov.edu,US,118',
+	'c6f4…0a3,margaret@hamilton.gov,US,104'
+];
+
 const fmt = (n: number) => (n < 1 ? `${Math.round(n * 1000)}ms` : `${n}s`);
 ---
 
@@ -30,80 +46,118 @@ const fmt = (n: number) => (n < 1 ? `${Math.round(n * 1000)}ms` : `${n}s`);
 		</p>
 		</div>
 
-		<div class="chart panel">
-			{bars.map((b) => (
-				<div class="bar">
-					<div class="bar-label mono">{b.label}</div>
-					<div class="tracks">
-						<div class="track">
-							<span class="fill native" style={`--w:${(b.native / most) * 100}%`}></span>
-							<span class="tag mono">{fmt(b.native)}</span>
+		<div class="cards">
+			<div class="col">
+				<article class="card lead">
+					<h3>No agent to install</h3>
+					<p>
+						localhost, a socket file, a bastion host — the app connects the way psql does. The
+						separate helper process is gone.
+					</p>
+					<div class="chart win">
+					{bars.map((b) => (
+						<div class="bar">
+							<div class="bar-label mono">{b.label}</div>
+							<div class="tracks">
+								<div class="track">
+									<span class="fill native" style={`--w:${(b.native / most) * 100}%`}></span>
+									<span class="tag mono">{fmt(b.native)}</span>
+								</div>
+								<div class="track">
+									<span class="fill browser" style={`--w:${(b.browser / most) * 100}%`}></span>
+									<span class="tag mono muted">{fmt(b.browser)}</span>
+								</div>
+							</div>
 						</div>
-						<div class="track">
-							<span class="fill browser" style={`--w:${(b.browser / most) * 100}%`}></span>
-							<span class="tag mono muted">{fmt(b.browser)}</span>
-						</div>
+					))}
+					<div class="key mono">
+						<span><i class="swatch native"></i> QueryFlow Studio 2, native</span>
+						<span><i class="swatch browser"></i> QueryFlow Studio 1, browser and local agent</span>
 					</div>
 				</div>
-			))}
-			<div class="key mono">
-				<span><i class="swatch native"></i> QueryFlow Studio 2, native</span>
-				<span><i class="swatch browser"></i> QueryFlow Studio 1, browser and local agent</span>
-			</div>
-		</div>
+				</article>
 
-		<ul class="gains">
-			<li>
-				<Icon icon={PlugsIcon} size={16} />
-				<h3>No agent to install</h3>
-				<p>
-					localhost, a socket file, a bastion host — the app connects the way psql does. The
-					separate helper process is gone.
-				</p>
-			</li>
-			<li>
-				<Icon icon={LightningIcon} size={16} />
+				<article class="card small">
+					<h3>One small file</h3>
+					<p>
+						About 10 MB on macOS and Windows. No runtime to install, no container, no Node.
+					</p>
+					<div class="drag win" aria-hidden="true">
+						<span class="app"><Mark size={40} /></span>
+						<Icon icon={ArrowRightIcon} size={24} />
+						<span class="app"><Icon icon={FolderIcon} size={40} /></span>
+					</div>
+				</article>
+			</div>
+
+			<article class="card tall">
 				<h3>Streams, never buffers</h3>
 				<p>
 					Exports write row by row, so a table larger than memory exports fine. Paging is
 					keyset-ordered, so pages cannot overlap or skip.
 				</p>
-			</li>
-			<li>
-				<Icon icon={PackageIcon} size={16} />
-				<h3>14 MB, one file</h3>
-				<p>
-					No runtime to install, no container, no Node. Drag it to Applications and open it.
-				</p>
-			</li>
-		</ul>
+				<div class="csv win mono" aria-hidden="true">
+					<div class="csv-head">customers.csv</div>
+					{csv.map((line) => <div>{line}</div>)}
+				</div>
+			</article>
+
+			<Sparks at="top:-52px;right:calc(33.3% + 8px)" />
+			<Sparks at="bottom:262px;left:calc(13.3% - 56px)" turn={-60} />
+		</div>
 	</div>
 </section>
 
 <style>
+	.section-head {
+		margin-left: 0;
+		text-align: left;
+	}
+
+	/* Two columns that start at different heights, one gap apart. The second
+	   card is pulled in from the left so no two edges in the block line up. */
+	.cards {
+		position: relative;
+		display: grid;
+		grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+		align-items: start;
+		gap: 16px;
+	}
+
+	.col {
+		display: grid;
+		gap: 16px;
+	}
+
+	.small {
+		margin-left: 20%;
+	}
+
+	.tall {
+		margin-top: -112px;
+	}
+
 	.chart {
-		overflow: hidden;
+		margin: 32px 0 48px;
+		padding: 10px 0;
 	}
 
 	.bar {
 		display: grid;
-		grid-template-columns: 200px minmax(0, 1fr);
+		grid-template-columns: 170px minmax(0, 1fr);
 		align-items: center;
 		gap: 18px;
-		padding: 16px 22px;
-		border-bottom: var(--edge);
+		padding: 13px 24px;
 	}
 
 	.bar-label {
-		font-size: 12.5px;
-		color: var(--ink-dim);
+		font-family: var(--sans);
+		font-size: 15px;
 	}
 
 	.tracks {
-		display: flex;
-		flex-direction: column;
+		display: grid;
 		gap: 6px;
-		min-width: 0;
 	}
 
 	.track {
@@ -113,33 +167,24 @@ const fmt = (n: number) => (n < 1 ? `${Math.round(n * 1000)}ms` : `${n}s`);
 	}
 
 	.fill {
-		height: 8px;
-		border-radius: 4px;
 		width: var(--w);
-		min-width: 2px;
-		transform-origin: left;
-		animation: grow 900ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+		min-width: 3px;
+		height: 10px;
+		border-radius: 5px;
 	}
 
-	@keyframes grow {
-		from {
-			transform: scaleX(0);
-		}
+	.native {
+		background: var(--accent);
 	}
 
-	.fill.native {
-		background: var(--live);
-	}
-
-	.fill.browser {
-		background: var(--rule-strong);
+	.browser {
+		background: #5a5650;
 	}
 
 	.tag {
-		font-size: 11.5px;
-		color: var(--ink);
+		font-size: 12px;
+		color: var(--ink-bright);
 		font-variant-numeric: tabular-nums;
-		white-space: nowrap;
 	}
 
 	.tag.muted {
@@ -150,9 +195,10 @@ const fmt = (n: number) => (n < 1 ? `${Math.round(n * 1000)}ms` : `${n}s`);
 		display: flex;
 		flex-wrap: wrap;
 		gap: 8px 24px;
-		padding: 12px 22px;
-		font-size: 11.5px;
-		color: var(--ink-faint);
+		padding: 12px 24px 10px;
+		font-family: var(--sans);
+		font-size: 13px;
+		color: var(--ink-dim);
 	}
 
 	.key span {
@@ -164,52 +210,83 @@ const fmt = (n: number) => (n < 1 ? `${Math.round(n * 1000)}ms` : `${n}s`);
 	.swatch {
 		width: 10px;
 		height: 10px;
-		border-radius: 3px;
+		border-radius: 50%;
 	}
 
-	.swatch.native {
-		background: var(--live);
-	}
-
-	.swatch.browser {
-		background: var(--rule-strong);
-	}
-
-	/* Gapped cards rather than a shared-hairline grid: each gain is its own
-	   surface, the way a Raycast feature tile is. */
-	.gains {
-		display: grid;
-		grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
-		gap: 12px;
-		margin-top: 12px;
-	}
-
-	.gains li {
-		padding: 22px;
-		color: var(--ink-faint);
-		background: var(--panel);
-		border: var(--edge);
-		border-radius: var(--radius-lg);
-		box-shadow: 0 1px 0 rgb(255 255 255 / 5%) inset;
-	}
-
-	.gains h3 {
-		margin: 12px 0 7px;
-		font-size: 14px;
-		font-weight: 600;
-		color: var(--ink-bright);
-	}
-
-	.gains p {
-		font-size: 13px;
-		line-height: 1.65;
+	.drag {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		gap: 32px;
+		margin-top: 28px;
+		padding: 32px 0 36px;
 		color: var(--ink-dim);
+		border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+	}
+
+	.app {
+		display: grid;
+		place-items: center;
+		width: 80px;
+		height: 80px;
+		background: var(--raised);
+		border-radius: 20px;
+	}
+
+	.csv {
+		margin: 32px -48px 0 0;
+		padding: 0 0 20px;
+		font-size: 12px;
+		line-height: 32px;
+		color: var(--t-text);
+		white-space: nowrap;
+		border-radius: var(--radius-lg) 0 0 0;
+	}
+
+	.csv div {
+		padding: 0 20px;
+	}
+
+	.csv-head {
+		margin-bottom: 8px;
+		font-family: var(--sans);
+		font-size: 14px;
+		line-height: 44px;
+		color: var(--ink-bright);
+		border-bottom: var(--edge);
+	}
+
+	@media (max-width: 1000px) {
+		.cards {
+			grid-template-columns: minmax(0, 1fr);
+		}
+
+		.small {
+			margin-left: 0;
+		}
+
+		.tall {
+			margin-top: 0;
+		}
 	}
 
 	@media (max-width: 720px) {
+		.chart {
+			margin: 24px 0 24px;
+		}
+
 		.bar {
 			grid-template-columns: minmax(0, 1fr);
-			gap: 10px;
+			gap: 8px;
+			padding: 12px 16px;
+		}
+
+		.key {
+			padding-inline: 16px;
+		}
+
+		.csv {
+			margin-right: -24px;
 		}
 	}
 </style>

@@ -1,0 +1,35 @@
+---
+// Three hand-drawn strokes that sit off a card's corner. Decoration only, so
+// hidden from assistive tech. `at` is an inline style because Astro scopes a
+// caller's class to the caller, so it would never reach this svg.
+interface Props {
+	at: string;
+	turn?: number;
+}
+
+const { at, turn = 0 } = Astro.props;
+---
+
+<svg class="sparks" viewBox="0 0 44 44" style={`${at};rotate:${turn}deg`} aria-hidden="true">
+	<path d="M4 32q8 1 15 5M17 11q5 7 9 15M36 5q-1 9-1 17"></path>
+</svg>
+
+<style is:global>
+	.sparks {
+		position: absolute;
+		width: 44px;
+		height: 44px;
+		fill: none;
+		stroke: var(--accent);
+		stroke-width: 3;
+		stroke-linecap: round;
+		pointer-events: none;
+	}
+
+	/* The strokes live in the page's margins, which small screens do not have. */
+	@media (max-width: 1300px) {
+		.sparks {
+			display: none;
+		}
+	}
+</style>

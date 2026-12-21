@@ -1,5 +1,6 @@
 ---
 import Icon from './Icon.astro';
+import Sparks from './Sparks.astro';
 import SparkleIcon from '@phosphor-icons/core/regular/sparkle.svg';
 import TextIndentIcon from '@phosphor-icons/core/regular/text-indent.svg';
 import ShieldCheckIcon from '@phosphor-icons/core/regular/shield-check.svg';
@@ -48,7 +49,11 @@ const described = [
 		</p>
 		</div>
 
-		<div class="demo">
+		<div class="cards">
+		<article class="card lead ask">
+		<h3>Ask</h3>
+		<p>Type the question. Get SQL you can read before you run it.</p>
+		<div class="demo win">
 			<div class="prompt">
 				<span class="chev mono">›</span>
 				<span class="typed mono" id="typed"></span><span class="caret" id="caret"></span>
@@ -77,8 +82,12 @@ const described = [
 			</div>
 		</div>
 
-		<div class="pair">
-			<figure class="demo small">
+		</article>
+
+		<article class="card explain">
+			<h3>Explain</h3>
+			<p>Point at a statement and learn what it does, and what it costs.</p>
+			<figure class="demo win small">
 				<figcaption class="out-head mono">
 					<Icon icon={SparkleIcon} size={13} />
 					<span>Explain this query</span>
@@ -96,8 +105,12 @@ const described = [
 					<span class="sent mono">Sent: the statement, 2 tables, 0 rows</span>
 				</div>
 			</figure>
+		</article>
 
-			<figure class="demo small">
+		<article class="card describe">
+			<h3>Describe</h3>
+			<p>Open a table and have every column put into words.</p>
+			<figure class="demo win small">
 				<figcaption class="out-head mono">
 					<Icon icon={SparkleIcon} size={13} />
 					<span>Describe this table</span>
@@ -120,6 +133,8 @@ const described = [
 					<span class="sent mono">Sent: 1 table, 7 columns, 0 rows</span>
 				</div>
 			</figure>
+		</article>
+		<Sparks at="top:-44px;left:-36px" turn={-20} />
 		</div>
 
 		<p class="byo">
@@ -211,26 +226,43 @@ limit 100;`;
 </script>
 
 <style>
-	/* Shaped like the app's ask window: a prompt row on top, output below,
-	   lifted off the page. Narrower than the other panels because a prompt
-	   is a narrow thing. */
+	/* The question gets the full width; the two answers sit below at
+	   different heights, so the block steps down the page. */
+	.cards {
+		position: relative;
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		align-items: start;
+		gap: 16px;
+	}
+
+	.ask {
+		grid-column: 1 / -1;
+	}
+
+	.describe {
+		margin-top: 80px;
+	}
+
+	/* Windows run off the bottom of their card. */
 	.demo {
-		max-width: 920px;
-		margin: 0 auto;
-		background: #0e0e11;
-		border: 1px solid var(--rule-strong);
-		border-radius: var(--radius-lg);
-		box-shadow: var(--lift);
-		overflow: hidden;
+		margin: 28px 0 0;
+		border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+	}
+
+	/* Holds the finished answer's height, so the page does not jump when the
+	   typed question resolves. */
+	.ask .demo {
+		min-height: 470px;
 	}
 
 	.prompt {
 		display: flex;
 		align-items: baseline;
 		gap: 10px;
-		padding: 16px 18px;
-		font-size: 14.5px;
-		background: var(--panel);
+		padding: 18px 20px;
+		font-size: 16px;
+		background: var(--raised);
 		border-bottom: var(--edge);
 	}
 
@@ -242,7 +274,7 @@ limit 100;`;
 	}
 
 	.chev {
-		color: var(--live);
+		color: var(--accent);
 	}
 
 	.typed {
@@ -269,8 +301,8 @@ limit 100;`;
 		align-items: center;
 		gap: 9px;
 		padding: 9px 18px;
-		font-size: 11.5px;
-		color: var(--live);
+		font-size: 12.5px;
+		color: var(--accent);
 		border-bottom: var(--edge);
 	}
 
@@ -284,8 +316,8 @@ limit 100;`;
 		margin: 0;
 		padding: 18px;
 		overflow-x: auto;
-		font-size: 12.5px;
-		line-height: 1.75;
+		font-size: 14px;
+		line-height: 1.7;
 		color: var(--ink);
 		white-space: pre;
 	}
@@ -315,13 +347,13 @@ limit 100;`;
 	}
 
 	.note {
-		font-size: 13px;
-		color: var(--ink-dim);
+		font-size: 15px;
+		color: var(--ink);
 	}
 
 	.assume {
 		margin-top: 6px;
-		font-size: 11.5px;
+		font-size: 12.5px;
 		color: var(--ink-faint);
 	}
 
@@ -332,8 +364,9 @@ limit 100;`;
 	.acts {
 		display: flex;
 		align-items: center;
-		gap: 12px;
-		padding: 12px 18px;
+		flex-wrap: wrap;
+		gap: 8px 14px;
+		padding: 14px 18px;
 		border-top: var(--edge);
 	}
 
@@ -341,30 +374,13 @@ limit 100;`;
 		display: flex;
 		align-items: center;
 		gap: 7px;
-		font-size: 11.5px;
+		font-size: 12.5px;
 		color: var(--live);
 	}
 
 	.sent {
-		font-size: 11.5px;
+		font-size: 12.5px;
 		color: var(--ink-faint);
-	}
-
-	/* Two more windows in the same chrome as the ask window above — the page
-	   shows the product's own artifacts, so these are windows, not cards. */
-	.pair {
-		display: grid;
-		grid-template-columns: 1fr 1fr;
-		gap: 16px;
-		max-width: 920px;
-		margin: 16px auto 0;
-	}
-
-	.demo.small {
-		max-width: none;
-		margin: 0;
-		display: flex;
-		flex-direction: column;
 	}
 
 	.demo.small figcaption {
@@ -372,22 +388,22 @@ limit 100;`;
 	}
 
 	.sql.small {
-		font-size: 12px;
+		font-size: 13px;
 		line-height: 1.7;
 	}
 
 	.note code {
 		font-family: var(--mono);
-		font-size: 12px;
+		font-size: 13px;
 		color: var(--t-text);
 	}
 
 	.summary {
 		margin: 0;
 		padding: 16px 18px 6px;
-		font-size: 13px;
-		line-height: 1.55;
-		color: var(--ink-dim);
+		font-size: 15px;
+		line-height: 1.5;
+		color: var(--ink);
 	}
 
 	.summary code {
@@ -401,12 +417,12 @@ limit 100;`;
 		row-gap: 7px;
 		margin: 0;
 		padding: 10px 18px 16px;
-		font-size: 12.5px;
+		font-size: 14px;
 		line-height: 1.5;
 	}
 
 	.cols dt {
-		font-size: 12px;
+		font-size: 13px;
 		color: var(--t-text);
 	}
 
@@ -415,22 +431,31 @@ limit 100;`;
 		color: var(--ink-dim);
 	}
 
-	.demo.small .acts {
-		margin-top: auto;
-	}
-
 	.byo {
 		max-width: 60ch;
-		margin: 28px auto 0;
-		font-size: 13px;
-		line-height: 1.6;
+		margin: 48px auto 0;
 		text-align: center;
-		color: var(--ink-faint);
+		text-wrap: balance;
+		color: var(--ink-dim);
 	}
 
-	@media (max-width: 760px) {
-		.pair {
-			grid-template-columns: 1fr;
+	@media (max-width: 1000px) {
+		.cards {
+			grid-template-columns: minmax(0, 1fr);
+		}
+
+		.describe {
+			margin-top: 0;
+		}
+	}
+
+	@media (max-width: 720px) {
+		.keys {
+			display: none;
+		}
+
+		.ask .demo {
+			min-height: 590px;
 		}
 	}
 
@@ -451,7 +476,6 @@ limit 100;`;
 	}
 
 	.use:hover {
-		color: var(--ink-bright);
-		background: var(--raised);
+		background: var(--rule-strong);
 	}
 </style>

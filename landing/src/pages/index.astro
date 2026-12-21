@@ -20,29 +20,25 @@ import Get from '../components/Get.astro';
 		<Get />
 	</main>
 
-	<footer class="foot">
+	<footer>
 		<div class="foot-in">
-			<span class="mono">QueryFlow Studio</span>
+			<span>QueryFlow Studio</span>
 			<span class="dim">A Postgres client with AI, built in Go and Rust</span>
 		</div>
 	</footer>
 </Shell>
 
 <style>
-	.foot {
-		border-top: 1px solid var(--rule);
-	}
-
 	.foot-in {
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
 		gap: 16px;
 		flex-wrap: wrap;
-		max-width: var(--wrap);
+		max-width: calc(var(--wrap) + 48px);
 		margin: 0 auto;
-		padding: 28px 22px;
-		font-size: 12px;
+		padding: 28px 24px 40px;
+		font-size: 14px;
 		color: var(--ink-dim);
 	}
 

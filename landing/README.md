@@ -12,20 +12,21 @@ pnpm check
 
 ## Design
 
-Continuous with the application, not a separate identity. Same tokens, same
-rule: green means live and is never decorative. Surfaces and rules are
-translucent white, so one hairline sits right on every background.
+The page has its own look; what it shares with the app
+is the data colours and the green of the mark. In the app green only means
+live, local or safe; here it is also the brand colour.
 
-- **Centred and lit.** One soft green radial glow at the top of the page is
-  the light source; a faint dot grid gives the black a surface. Sections are
-  centred columns with rounded, glass-like panels — the app's own radius and
-  shadow scale.
-- **Colour comes from typed data**, not decoration — the palette is the app's
-  column-type colours. Primary buttons are a light fill, as in the app.
-- **Display face is Archivo** at natural width, weight 600, tight tracking.
-- **The signature is the hero window** — the live, sortable grid inside an
-  app-shaped frame under the glow. The boundary section (what crosses to the
-  service, with a switch that changes the payload) is the argument.
+- **Night paper.** A warm charcoal ground with faint specks. No gradients.
+- **One solid green** (`--card`) for the lead card in each section and the
+  visitor's own download. Every other surface is a neutral. `--accent` is the
+  same hue lightened, for text on charcoal.
+- **Figtree 800** for headlines only, **Libre Franklin** for text, **Geist
+  Mono** for values and code.
+- **The signature is the headline selection**: a caret drags across "ask
+  questions" once on load. It is flagged "You", not a teammate's name, because
+  the app is single-user.
+- **Cards start at different heights**, 16px apart, with product windows
+  running off an edge.
 
 The hero grid sorts for real, because a landing page showing a grid you cannot
 touch is a screenshot with extra steps.

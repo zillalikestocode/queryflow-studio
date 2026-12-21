@@ -69,8 +69,11 @@ const rows = [
 
 	<div class="opening">
 		<p class="kicker">A Postgres client with AI, for macOS, Windows and Linux</p>
+		<!-- The selection is the page's signature: a caret drags across the two
+		     words that set this client apart. It is flagged "You" because the
+		     app is single-user; a teammate's name would promise multiplayer. -->
 		<h1 class="display">
-			The database client you can ask questions.
+			The database client you can <span class="sel"><span class="hl" aria-hidden="true"></span>ask questions<span class="run" aria-hidden="true"><span class="flag">You</span></span></span>
 		</h1>
 		<p class="lede">
 			Ask for a query in plain English, have any statement explained, or get a table described
@@ -91,7 +94,7 @@ const rows = [
 			<a class="btn" href="#get">All downloads</a>
 		</div>
 
-		<p class="fine mono">Free, no account needed.</p>
+		<p class="fine">Free, no account needed.</p>
 
 		<!-- Mac-only: the build isn't notarized, so Gatekeeper quarantines it on
 		     first launch. Shown unconditionally at build time, then hidden by
@@ -115,12 +118,39 @@ const rows = [
 		</div>
 	</div>
 
-	<figure class="window" aria-label="A result grid from QueryFlow Studio">
-		<figcaption class="chrome mono">
-			<span class="lights" aria-hidden="true"><i></i><i></i><i></i></span>
-			<span class="path"><span class="dot"></span>commerce / public / customers</span>
+	<div class="scene">
+	<!-- The rest of the app, behind the result. Scenery: the front window is
+	     the one that can be read and used. -->
+	<div class="back" aria-hidden="true">
+		<div class="back-bar"><span class="lights"><i></i><i></i><i></i></span></div>
+		<div class="rail">
+			<b>Connections</b>
+			<span class="on" style="--c:var(--live)">commerce</span>
+			<span>staging</span>
+			<span>analytics</span>
+			<b>Tables</b>
+			<span class="on" style="--c:var(--accent)">customers</span>
+			<span>orders</span>
+			<span>order_items</span>
+			<span>products</span>
+			<span>refunds</span>
+		</div>
+		<div class="log">
+			<b>History</b>
+			<div>select * from customers<small>19 rows</small></div>
+			<div>select sku, sum(qty)<small>20 rows</small></div>
+			<div>explain select country<small>1 row</small></div>
+			<div>update refunds set status<small>3 affected</small></div>
+			<div>select count(*) from orders<small>1 row</small></div>
+		</div>
+	</div>
+
+	<figure class="window win" aria-label="A result grid from QueryFlow Studio">
+		<figcaption class="chrome">
+			<span class="title">customers</span>
+			<span class="path">commerce / public</span>
 			<span class="took">
-				<Icon icon={LightningIcon} size={12} />
+				<Icon icon={LightningIcon} size={14} />
 				38 ms
 			</span>
 		</figcaption>
@@ -143,7 +173,7 @@ const rows = [
 				</thead>
 				<tbody>
 					{rows.map((row, r) => (
-						<tr style={`--stagger:${r * 45}ms`}>
+						<tr>
 							<td class="rownum">{r + 1}</td>
 							{row.map((value, c) => (
 								<td class={`v ${value === null ? 'null' : columns[c].kind}`}>
@@ -156,10 +186,10 @@ const rows = [
 			</table>
 		</div>
 
-		<figcaption class="foot mono">
+		<div class="foot mono">
 			<span><Icon icon={DatabaseIcon} size={12} /> 19 rows</span>
 			<span class="hint">Click a column to sort — this grid is live</span>
-		</figcaption>
+		</div>
 
 		<!-- The app's "Describe this table" output, in the app's own strip. AI is
 		     shown as an artifact in the window, not as a badge next to it. -->
@@ -177,6 +207,7 @@ const rows = [
 			</p>
 		</div>
 	</figure>
+	</div>
 </header>
 
 <script>
@@ -263,7 +294,6 @@ const rows = [
 				});
 
 				rows.forEach((row, i) => {
-					row.style.setProperty('--stagger', '0ms');
 					row.cells[0].textContent = String(i + 1);
 					body.append(row);
 				});
@@ -274,20 +304,15 @@ const rows = [
 
 <style>
 	.hero {
-		position: relative;
-		padding-bottom: 96px;
+		padding-bottom: 72px;
 	}
 
-	/* Sticky, blurred, and only faintly bordered — the bar should feel like
-	   it floats over the page rather than capping it. */
 	.bar {
 		position: sticky;
 		top: 0;
 		z-index: 10;
-		background: color-mix(in srgb, var(--void) 72%, transparent);
-		backdrop-filter: blur(14px);
-		-webkit-backdrop-filter: blur(14px);
-		border-bottom: 1px solid var(--rule-soft);
+		background: var(--speckle) var(--void);
+		border-bottom: 1px solid var(--rule);
 	}
 
 	.bar-in {
@@ -295,19 +320,18 @@ const rows = [
 		align-items: center;
 		justify-content: space-between;
 		gap: 20px;
-		max-width: var(--wrap);
+		max-width: calc(var(--wrap) + 48px);
 		margin: 0 auto;
-		padding: 0 22px;
-		height: 60px;
+		padding: 0 24px;
+		height: 56px;
 	}
 
 	.brand {
 		display: flex;
 		align-items: center;
 		gap: 9px;
-		font-weight: 600;
-		font-size: 15px;
-		letter-spacing: -0.01em;
+		font-weight: 500;
+		font-size: 16px;
 		color: var(--ink-bright);
 	}
 
@@ -315,7 +339,7 @@ const rows = [
 		display: flex;
 		align-items: center;
 		gap: 2px;
-		font-size: 13.5px;
+		font-size: 15px;
 	}
 
 	.links a:not(.btn) {
@@ -331,34 +355,101 @@ const rows = [
 	}
 
 	.btn.small {
-		height: 32px;
-		padding: 0 13px;
+		height: 34px;
+		padding: 0 16px;
 		margin-left: 10px;
-		font-size: 13px;
+		font-size: 15px;
 	}
 
 	.opening {
-		max-width: 760px;
+		max-width: 780px;
 		margin: 0 auto;
-		padding: 104px 22px 56px;
+		padding: 112px 24px 72px;
 		text-align: center;
 	}
 
 	h1 {
-		max-width: 18ch;
 		margin: 16px auto 0;
-		font-family: var(--headline);
-		font-size: clamp(40px, 6.2vw, 72px);
-		font-weight: 600;
-		font-variation-settings: 'opsz' 96, 'wdth' 92;
-		letter-spacing: -0.035em;
-		line-height: 1;
+		font-size: clamp(38px, 6vw, 64px);
+		animation: settle 600ms var(--ease-out) backwards;
+	}
+
+	.sel {
+		position: relative;
+		display: inline-block;
+		isolation: isolate;
+		padding: 0 8px;
+		white-space: nowrap;
+	}
+
+	.hl {
+		position: absolute;
+		inset: 0;
+		z-index: -1;
+		background: var(--accent-tint);
+		border-radius: 12px 0 0 12px;
+		animation: sweep 900ms 500ms cubic-bezier(0.6, 0.05, 0, 1) backwards;
+	}
+
+	/* As wide as the phrase, so sliding it by its own width drags the caret
+	   from the first letter to the last. */
+	.run {
+		position: absolute;
+		inset: 0;
+		pointer-events: none;
+		animation: drag 900ms 500ms cubic-bezier(0.6, 0.05, 0, 1) backwards;
+	}
+
+	.run::after {
+		content: '';
+		position: absolute;
+		inset: 0 -4px 0 auto;
+		width: 4px;
+		background: var(--caret);
+		border-radius: 0 0 4px 4px;
+	}
+
+	.flag {
+		position: absolute;
+		bottom: 100%;
+		left: 100%;
+		padding: 2px 8px;
+		font: 500 16px/24px var(--sans);
+		letter-spacing: 0;
+		color: var(--void);
+		background: var(--caret);
+		border-radius: 8px 8px 8px 0;
+	}
+
+	@keyframes settle {
+		from {
+			opacity: 0;
+			transform: scale(0.9);
+		}
+	}
+
+	@keyframes sweep {
+		from {
+			clip-path: inset(0 100% 0 0);
+		}
+	}
+
+	@keyframes drag {
+		from {
+			transform: translateX(-100%);
+		}
+	}
+
+	@keyframes rise {
+		from {
+			opacity: 0;
+			transform: translateY(32px) scale(0.98);
+		}
 	}
 
 	.opening .lede {
-		max-width: 58ch;
-		margin: 22px auto 0;
-		font-size: 17px;
+		max-width: 56ch;
+		margin: 32px auto 0;
 	}
 
 	.cta {
@@ -371,8 +462,8 @@ const rows = [
 
 	.fine {
 		margin-top: 18px;
-		font-size: 12px;
-		color: var(--ink-faint);
+		font-size: 14px;
+		color: var(--ink-dim);
 	}
 
 	/* ── The quarantine line ──────────────────────────────────────────
@@ -386,20 +477,12 @@ const rows = [
 		max-width: 100%;
 		margin: 28px auto 0;
 		text-align: left;
-		animation: settle 360ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
-	}
-
-	@keyframes settle {
-		from {
-			opacity: 0;
-			transform: translateY(4px);
-		}
 	}
 
 	.q-caption {
 		margin: 0 0 8px 1px;
-		font-size: 12.5px;
-    text-align: center;
+		font-size: 14px;
+		text-align: center;
 		color: var(--ink-dim);
 	}
 
@@ -407,10 +490,9 @@ const rows = [
 		display: flex;
 		align-items: stretch;
 		max-width: 100%;
-		background: var(--void);
+		background: var(--window);
 		border: var(--edge);
-		border-radius: var(--radius-sm);
-		box-shadow: 0 1px 0 rgb(255 255 255 / 4%) inset;
+		border-radius: var(--radius);
 		overflow: hidden;
 	}
 
@@ -466,7 +548,7 @@ const rows = [
 	}
 
 	.q-copy:focus-visible {
-		outline: 2px solid var(--live);
+		outline: 2px solid var(--accent);
 		outline-offset: -2px;
 	}
 
@@ -474,79 +556,163 @@ const rows = [
 		color: var(--live);
 	}
 
-	@media (prefers-reduced-motion: reduce) {
-		.quarantine {
-			animation: none;
-		}
+	/* ── The scene ────────────────────────────────────────────────────
+	   The result in front, the rest of the app behind it. */
+	.scene {
+		position: relative;
+		max-width: calc(var(--wrap) + 48px);
+		margin: 0 auto;
+		padding: 0 24px;
+		animation: rise 700ms 150ms var(--ease-out) backwards;
 	}
 
-	/* ── The window ───────────────────────────────────────────────────
-	   The app's own grid inside an app-shaped frame, lifted off the page by
-	   the shadow and lit from above by the body glow. The one place the page
-	   spends its depth. */
+	.back {
+		position: absolute;
+		inset: 24px 24px 24px;
+		background: var(--panel);
+		border-radius: var(--radius-lg);
+		box-shadow: 0 1px 96px rgb(0 0 0 / 45%);
+		overflow: hidden;
+		font-size: 14px;
+		line-height: 20px;
+		color: var(--ink-faint);
+	}
+
+	.back-bar {
+		display: flex;
+		align-items: center;
+		height: 48px;
+		padding: 0 16px;
+		border-bottom: var(--edge);
+	}
+
+	.back b {
+		display: block;
+		margin: 20px 0 8px;
+		font-size: 12px;
+		font-weight: 500;
+		color: var(--ink-dim);
+	}
+
+	.rail,
+	.log {
+		position: absolute;
+		top: 48px;
+		width: 138px;
+	}
+
+	.rail {
+		left: 18px;
+	}
+
+	.rail span {
+		display: flex;
+		align-items: center;
+		gap: 10px;
+		height: 30px;
+	}
+
+	.rail span::before {
+		content: '';
+		width: 7px;
+		height: 7px;
+		border: 1.5px solid var(--ink-faint);
+		border-radius: 50%;
+	}
+
+	.rail .on {
+		color: var(--ink-bright);
+	}
+
+	.rail .on::before {
+		background: var(--c);
+		border-color: var(--c);
+	}
+
+	.log {
+		right: 14px;
+	}
+
+	.log div {
+		padding: 11px 0;
+		border-bottom: var(--edge);
+		color: var(--ink-dim);
+		white-space: nowrap;
+		overflow: hidden;
+		text-overflow: ellipsis;
+	}
+
+	.log small {
+		display: block;
+		font-size: 13px;
+		color: var(--ink-faint);
+	}
+
 	.window {
 		position: relative;
 		display: flex;
 		flex-direction: column;
-		width: calc(100% - 44px);
-		max-width: var(--wrap);
-		height: 540px;
+		width: calc(100% - 344px);
+		height: 620px;
 		margin: 0 auto;
-		background: #0e0e11;
-		border: 1px solid var(--rule-strong);
-		border-radius: var(--radius-lg);
 		box-shadow: var(--lift);
-		overflow: hidden;
-	}
-
-	.chrome,
-	.foot {
-		display: flex;
-		align-items: center;
-		gap: 12px;
-		height: 40px;
-		flex: none;
-		padding: 0 14px;
-		font-size: 12px;
-		color: var(--ink-faint);
 	}
 
 	.chrome {
-		background: var(--panel);
-		border-bottom: var(--edge);
+		display: flex;
+		align-items: baseline;
+		gap: 12px;
+		flex: none;
+		padding: 24px 28px 20px;
+		font-size: 15px;
+		color: var(--on-card);
+		background: var(--card);
+	}
+
+	.title {
+		font-size: 20px;
+		font-weight: 500;
+		line-height: 26px;
 	}
 
 	.foot {
+		display: flex;
+		align-items: center;
 		justify-content: space-between;
+		gap: 12px;
+		height: 40px;
+		flex: none;
+		padding: 0 16px;
+		font-size: 12px;
+		color: var(--ink-faint);
 		border-top: var(--edge);
 	}
 
 	.insight {
 		flex: none;
-		padding: 12px 14px 13px;
-		background: color-mix(in srgb, var(--live) 4%, transparent);
-		border-top: 1px solid color-mix(in srgb, var(--live) 22%, transparent);
+		padding: 14px 16px 16px;
+		background: var(--raised);
 	}
 
 	.insight-head {
 		display: flex;
 		align-items: center;
 		gap: 8px;
-		font-size: 11.5px;
-		color: var(--live);
+		font-size: 12px;
+		color: var(--accent);
 	}
 
 	.sent {
 		margin-left: auto;
-		color: var(--ink-faint);
+		color: var(--ink-dim);
 	}
 
 	.insight-body {
 		max-width: 72ch;
 		margin: 7px 0 0;
-		font-size: 13px;
-		line-height: 1.55;
-		color: var(--ink-dim);
+		font-size: 14px;
+		line-height: 1.5;
+		color: var(--ink);
 	}
 
 	.insight-body code {
@@ -563,42 +729,25 @@ const rows = [
 
 	.lights {
 		display: flex;
-		gap: 6px;
-		margin-right: 6px;
+		gap: 8px;
 	}
 
 	.lights i {
-		width: 10px;
-		height: 10px;
+		width: 12px;
+		height: 12px;
 		border-radius: 50%;
-		background: var(--raised);
-		border: 1px solid var(--rule-strong);
-	}
-
-	.dot {
-		width: 6px;
-		height: 6px;
-		margin-right: 8px;
-		border-radius: 50%;
-		background: var(--live);
-		box-shadow: 0 0 8px color-mix(in srgb, var(--live) 70%, transparent);
+		background: var(--rule-strong);
 	}
 
 	.path {
-		display: flex;
-		align-items: center;
 		flex: 1;
-		color: var(--ink-dim);
-		overflow: hidden;
-		text-overflow: ellipsis;
-		white-space: nowrap;
 	}
 
 	.took {
 		display: flex;
 		align-items: center;
+		align-self: center;
 		gap: 6px;
-		color: var(--live);
 		font-variant-numeric: tabular-nums;
 	}
 
@@ -621,7 +770,7 @@ const rows = [
 		z-index: 1;
 		padding: 0;
 		text-align: left;
-		background: #131317;
+		background: var(--window);
 		border-bottom: var(--edge);
 		white-space: nowrap;
 	}
@@ -647,7 +796,7 @@ const rows = [
 	}
 
 	.ctype {
-		font-size: 10.5px;
+		font-size: 11.5px;
 		color: var(--ink-faint);
 	}
 
@@ -656,7 +805,7 @@ const rows = [
 	.arrow {
 		margin-left: auto;
 		width: 7px;
-		color: var(--live);
+		color: var(--accent);
 	}
 
 	.sort[data-dir='up'] .arrow::after {
@@ -669,15 +818,6 @@ const rows = [
 
 	tbody tr {
 		border-bottom: 1px solid var(--rule-soft);
-		animation: deal 460ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
-		animation-delay: var(--stagger, 0ms);
-	}
-
-	@keyframes deal {
-		from {
-			opacity: 0;
-			transform: translateY(7px);
-		}
 	}
 
 	tbody tr:hover {
@@ -690,8 +830,8 @@ const rows = [
 	}
 
 	.rownum {
-		width: 38px;
-		padding-right: 0;
+		width: 46px;
+		padding-inline: 8px;
 		text-align: right;
 		color: var(--ink-faint);
 		border-right: 1px solid var(--rule-soft);
@@ -700,7 +840,7 @@ const rows = [
 	}
 
 	th.rownum {
-		background: #131317;
+		background: var(--window);
 	}
 
 	/* Values are coloured by type, exactly as the application colours them.
@@ -740,21 +880,47 @@ const rows = [
 		clip-path: inset(50%);
 	}
 
+	/* Too narrow for the app to show on both sides, so the result stands alone. */
+	@media (max-width: 1000px) {
+		.back {
+			display: none;
+		}
+
+		.window {
+			width: 100%;
+		}
+	}
+
 	@media (max-width: 720px) {
 		.links a:not(.btn) {
 			display: none;
 		}
 
 		.opening {
-			padding: 64px 16px 40px;
+			padding: 64px 16px 48px;
+		}
+
+		.scene {
+			padding: 0 16px;
 		}
 
 		.window {
-			width: calc(100% - 32px);
-			height: 380px;
+			height: 540px;
 		}
 
-		.hint {
+		.chrome {
+			padding: 18px 16px 16px;
+		}
+
+		.insight-head {
+			flex-wrap: wrap;
+		}
+
+		.sent {
+			margin-left: 0;
+		}
+
+		.foot .hint {
 			display: none;
 		}
 
