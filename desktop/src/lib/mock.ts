@@ -221,6 +221,14 @@ function mockDisclosure(withSamples: boolean): Disclosure {
 export async function mockRpc<T>(method: string, params: Record<string, unknown>): Promise<T> {
 	await new Promise((resolve) => setTimeout(resolve, 140));
 
+	// Imported on demand so a production build drops the module entirely.
+	if (import.meta.env.DEV) {
+		const { dataMode, worstFixture } = await import('./fixtures-worst');
+		const mode = dataMode();
+		const answer = mode === 'demo' ? undefined : worstFixture(mode, method, params, schema);
+		if (answer !== undefined) return answer as T;
+	}
+
 	switch (method) {
 		case 'ping':
 			return { ok: true } as T;

@@ -14,3 +14,9 @@
 </script>
 
 {@render children()}
+
+{#if import.meta.env.DEV && usingFixtures}
+	{#await import('$lib/components/FixtureToggle.svelte') then { default: FixtureToggle }}
+		<FixtureToggle />
+	{/await}
+{/if}
