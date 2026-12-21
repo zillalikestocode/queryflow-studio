@@ -2,6 +2,7 @@
 	import Icon from './Icon.svelte';
 	import WarningIcon from 'phosphor-svelte/lib/WarningIcon';
 	import CircleNotchIcon from 'phosphor-svelte/lib/CircleNotchIcon';
+	import { duration, rowCount } from '$lib/format';
 	import type { ResultSet, RpcError } from '$lib/rpc';
 
 	let {
@@ -28,8 +29,7 @@
 			<span class="fail">{error.code}</span>
 		{:else if result}
 			<span class="pip on"></span>
-			{result.rows.length}
-			{result.rows.length === 1 ? 'row' : 'rows'}
+			{rowCount(result.rows.length)}
 		{:else if connected}
 			<span class="pip on"></span>
 			Ready
@@ -40,9 +40,9 @@
 	</span>
 
 	{#if result && !error && !running}
-		<span class="slot dim">{result.durationMs} ms</span>
+		<span class="slot dim">{duration(result.durationMs)}</span>
 		{#if result.rowsAffected >= 0}
-			<span class="slot dim">{result.rowsAffected} affected</span>
+			<span class="slot dim">{result.rowsAffected.toLocaleString()} affected</span>
 		{/if}
 	{/if}
 
@@ -53,7 +53,7 @@
 			<span class="slot dim">{result.statements} statements · showing the last</span>
 		{/if}
 		{#if result.truncated}
-			<span class="slot warn">Truncated at {result.rows.length}</span>
+			<span class="slot warn">Truncated at {result.rows.length.toLocaleString()}</span>
 		{/if}
 	{/if}
 </footer>
@@ -76,23 +76,23 @@
 	footer.running::before {
 		content: '';
 		position: absolute;
-		inset: -1px auto auto 0;
+		inset: -1px 0 auto;
 		height: 1px;
 		background: var(--live);
-		animation: sweep 1.1s ease-in-out infinite;
+		transform-origin: left;
+		animation: sweep 1.1s linear infinite;
 	}
 
+	/* Transform only, so the line keeps moving while a large result renders. */
 	@keyframes sweep {
 		0% {
-			left: 0;
-			width: 0;
+			transform: translateX(0) scaleX(0);
 		}
 		50% {
-			width: 34%;
+			transform: translateX(50%) scaleX(0.34);
 		}
 		100% {
-			left: 100%;
-			width: 0;
+			transform: translateX(100%) scaleX(0);
 		}
 	}
 

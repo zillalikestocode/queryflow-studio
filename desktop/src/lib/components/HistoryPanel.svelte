@@ -6,6 +6,7 @@
 	import TrashIcon from 'phosphor-svelte/lib/TrashIcon';
 	import WarningIcon from 'phosphor-svelte/lib/WarningIcon';
 	import CheckIcon from 'phosphor-svelte/lib/CheckIcon';
+	import { duration, rowCount } from '$lib/format';
 	import type { HistoryEntry } from '$lib/rpc';
 
 	let {
@@ -55,8 +56,8 @@
 
 	function outcome(entry: HistoryEntry): string {
 		if (entry.errorCode) return entry.errorCode;
-		if (entry.rowsAffected >= 0) return `${entry.rowsAffected} affected`;
-		if (entry.rowCount >= 0) return `${entry.rowCount} ${entry.rowCount === 1 ? 'row' : 'rows'}`;
+		if (entry.rowsAffected >= 0) return `${entry.rowsAffected.toLocaleString()} affected`;
+		if (entry.rowCount >= 0) return rowCount(entry.rowCount);
 		return '';
 	}
 
@@ -108,7 +109,7 @@
 								<Icon icon={entry.errorCode ? WarningIcon : CheckIcon} size="11" class="verdict" />
 								<span class="clock">{clockOf(entry.startedAt)}</span>
 								<span class="outcome">{outcome(entry)}</span>
-								<span class="took">{entry.durationMs}ms</span>
+								<span class="took">{duration(entry.durationMs)}</span>
 							</span>
 						</button>
 					{/each}
@@ -122,9 +123,11 @@
 	.panel {
 		display: flex;
 		flex-direction: column;
-		flex: 0 0 auto;
+		/* The panel that gives way when the sidebar is short: it scrolls, and
+		   its header alone (32px) is still enough to use it. */
+		flex: 0 1 auto;
 		max-height: 44%;
-		min-height: 0;
+		min-height: 32px;
 		border-top: 1px solid var(--rule);
 		overflow: hidden;
 	}

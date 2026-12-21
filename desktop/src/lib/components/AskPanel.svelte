@@ -8,6 +8,7 @@
 	import WarningIcon from 'phosphor-svelte/lib/WarningIcon';
 	import TextIndentIcon from 'phosphor-svelte/lib/TextIndentIcon';
 	import TableIcon from 'phosphor-svelte/lib/TableIcon';
+	import { duration } from '$lib/format';
 	import type { AiPreview, AiResult, RpcError } from '$lib/rpc';
 	import { paint } from '$lib/sql-paint';
 
@@ -101,7 +102,7 @@
 		{#if !open}
 			<span class="peek">{answer && sql ? question : 'Ask for a query in plain English'}</span>
 		{:else if answer}
-			<span class="meta">{answer.result.model} · {answer.result.tookMs}ms</span>
+			<span class="meta">{answer.result.model} · {duration(answer.result.tookMs)}</span>
 		{/if}
 	</button>
 

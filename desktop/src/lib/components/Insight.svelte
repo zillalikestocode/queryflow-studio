@@ -5,6 +5,7 @@
 	import XIcon from 'phosphor-svelte/lib/XIcon';
 	import WarningIcon from 'phosphor-svelte/lib/WarningIcon';
 	import ShieldCheckIcon from 'phosphor-svelte/lib/ShieldCheckIcon';
+	import { duration } from '$lib/format';
 	import type { AiResult, RpcError } from '$lib/rpc';
 
 	let {
@@ -49,7 +50,7 @@
 			<span class="eyebrow">{title}</span>
 			{#if insight}
 				<span class="meta">
-					{insight.result.model} · {insight.result.tookMs}ms
+					{insight.result.model} · {duration(insight.result.tookMs)}
 				</span>
 			{/if}
 			<button class="close" onclick={ondismiss} aria-label="Close">
@@ -92,7 +93,7 @@
 
 				{#if columns.length}
 					<dl class="columns">
-						{#each columns as column (column.name)}
+						{#each columns as column, i (i)}
 							<div class:guess={!column.confident}>
 								<dt>{column.name}</dt>
 								<dd>

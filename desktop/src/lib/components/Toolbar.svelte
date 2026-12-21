@@ -237,16 +237,19 @@
 	.bar {
 		display: flex;
 		align-items: center;
-		justify-content: space-between;
-		gap: 8px;
-		height: 38px;
+		flex-wrap: wrap;
+		gap: 4px 8px;
+		min-height: 38px;
 		flex: none;
-		padding: 0 8px 0 0;
+		padding: 5px 8px 5px 0;
 		background: var(--panel);
 		border-bottom: 1px solid var(--rule);
 	}
 
+	/* The basis, not the text, decides when the bar wraps, so a long table
+	   name truncates before it pushes the controls to a second line. */
 	.crumbs {
+		flex: 1 1 120px;
 		display: flex;
 		align-items: center;
 		gap: 8px;
@@ -272,8 +275,10 @@
 	.controls {
 		display: flex;
 		align-items: center;
+		justify-content: flex-end;
+		flex-wrap: wrap;
 		gap: 4px;
-		flex: none;
+		margin-left: auto;
 	}
 
 	.range,
@@ -355,7 +360,7 @@
 		color: var(--ink-faint);
 		border: 1px solid var(--rule);
 		border-radius: 99px;
-		transition: color var(--tick), background var(--tick), border-color var(--tick);
+		transition: color var(--tick), background var(--tick), border-color var(--tick), transform 160ms var(--ease-out);
 	}
 
 	.mode:hover:not(:disabled) {
@@ -420,9 +425,14 @@
 		padding: 0 9px;
 		font-size: 12px;
 		font-weight: 500;
+		white-space: nowrap;
 		color: var(--ink-dim);
 		border-radius: var(--radius-sm);
-		transition: color var(--tick), background var(--tick);
+		transition: color var(--tick), background var(--tick), transform 160ms var(--ease-out);
+	}
+
+	button:active:not(:disabled) {
+		transform: scale(0.97);
 	}
 
 	button:hover:not(:disabled) {

@@ -3,6 +3,7 @@
 	import BookmarkSimpleIcon from 'phosphor-svelte/lib/BookmarkSimpleIcon';
 	import TrashIcon from 'phosphor-svelte/lib/TrashIcon';
 	import TrayIcon from 'phosphor-svelte/lib/TrayIcon';
+	import { daysAgo } from '$lib/format';
 	import type { Profile } from '$lib/rpc';
 
 	let {
@@ -29,10 +30,7 @@
 		if (!profile.lastUsedAt) return 'never opened';
 
 		const days = Math.floor((Date.now() - Date.parse(profile.lastUsedAt)) / 86_400_000);
-		if (days < 1) return 'today';
-		if (days === 1) return 'yesterday';
-		if (days < 30) return `${days} days ago`;
-		return `${Math.floor(days / 30)} months ago`;
+		return daysAgo(Math.max(0, days));
 	}
 </script>
 
@@ -57,7 +55,7 @@
 					<button class="open" onclick={() => onopen(profile)} disabled={busyId !== null}>
 						<span class="name">
 							<Icon icon={BookmarkSimpleIcon} size="var(--icon-sm)" class="saved" />
-							{profile.name}
+							<span class="text" title={profile.name}>{profile.name}</span>
 						</span>
 						<span class="target">{target(profile)}</span>
 						<span class="used">{busyId === profile.id ? 'Opening…' : lastUsed(profile)}</span>
@@ -160,6 +158,11 @@
 		align-items: center;
 		gap: 6px;
 		color: var(--ink-bright);
+	}
+
+	/* Ellipsis needs its own box: a flex container clips its text instead. */
+	.text {
+		min-width: 0;
 		white-space: nowrap;
 		overflow: hidden;
 		text-overflow: ellipsis;

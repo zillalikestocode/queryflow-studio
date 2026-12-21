@@ -63,6 +63,7 @@
   --gutter: 46px;
 
   --tick: 120ms;
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
 
   --icon: 15px;
   --icon-sm: 13px;
@@ -218,7 +219,12 @@ button {
   transition:
     color var(--tick),
     background var(--tick),
-    border-color var(--tick);
+    border-color var(--tick),
+    transform 160ms var(--ease-out);
+}
+
+.btn:active:not(:disabled) {
+  transform: scale(0.97);
 }
 
 .btn:hover:not(:disabled) {

@@ -130,7 +130,7 @@
 						required={needsKey}
 						placeholder={needsKey ? 'Paste your key' : 'Stored in your keychain — leave blank to keep'}
 					/>
-					<button type="button" class="link" onclick={openKeyPage}>Get a {meta.name} key</button>
+					<button type="button" class="link" onclick={openKeyPage}>Get your {meta.name} key</button>
 				</label>
 
 				<label class="field">
@@ -201,6 +201,21 @@
 		z-index: 50;
 		cursor: default;
 		background: rgb(9 9 11 / 62%);
+		transition: opacity 200ms var(--ease-out);
+	}
+
+	/* Entrance only; closing is instant because the user is done with it.
+	   `scale` is its own property here so it composes with the centring
+	   transform instead of replacing it. */
+	@starting-style {
+		.scrim {
+			opacity: 0;
+		}
+
+		.dialog {
+			opacity: 0;
+			scale: 0.97;
+		}
 	}
 
 	.dialog {
@@ -217,6 +232,7 @@
 		border: 1px solid var(--rule);
 		border-radius: var(--radius-lg);
 		box-shadow: var(--shadow-modal);
+		transition: opacity 200ms var(--ease-out), scale 200ms var(--ease-out);
 	}
 
 	.dismiss {
@@ -290,6 +306,7 @@
 
 	.link {
 		align-self: flex-start;
+		padding: 0;
 		font-size: 11.5px;
 		color: var(--live);
 	}

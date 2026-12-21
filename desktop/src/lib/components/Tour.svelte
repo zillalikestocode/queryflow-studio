@@ -120,7 +120,6 @@
 		border-radius: var(--radius);
 		outline: 1px solid color-mix(in srgb, var(--live) 70%, transparent);
 		box-shadow: 0 0 0 9999px rgb(0 0 0 / 55%);
-		transition: all var(--tick) ease-out;
 	}
 
 	.card {
@@ -135,7 +134,6 @@
 		border-radius: var(--radius);
 		box-shadow: var(--shadow-pop);
 		outline: none;
-		transition: left var(--tick) ease-out, top var(--tick) ease-out;
 	}
 
 	.card:focus-visible {
@@ -188,12 +186,5 @@
 	.skip:hover {
 		color: var(--ink-bright);
 		background: var(--raised);
-	}
-
-	@media (prefers-reduced-motion: reduce) {
-		.spot,
-		.card {
-			transition: none;
-		}
 	}
 </style>

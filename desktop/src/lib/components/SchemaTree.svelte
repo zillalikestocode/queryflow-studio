@@ -84,7 +84,7 @@
 							>
 								<span class="name">
 									<Icon icon={TableIcon} size="var(--icon-sm)" class="tick" />
-									{table.name}
+									<span class="text" title={table.name}>{table.name}</span>
 									{#if badge[table.kind]}<span class="kind">{badge[table.kind]}</span>{/if}
 								</span>
 								{#if rows(table).unknown}
@@ -252,6 +252,11 @@
 		display: flex;
 		align-items: center;
 		gap: 7px;
+		min-width: 0;
+	}
+
+	/* Ellipsis needs its own box: a flex container clips its text instead. */
+	.text {
 		min-width: 0;
 		overflow: hidden;
 		text-overflow: ellipsis;

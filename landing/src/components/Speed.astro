@@ -20,7 +20,7 @@ const fmt = (n: number) => (n < 1 ? `${Math.round(n * 1000)}ms` : `${n}s`);
 
 <section class="section" id="speed">
 	<div class="wrap">
-		<div class="section-head reveal">
+		<div class="section-head">
 			<p class="kicker">Native</p>
 			<h2 class="display">Nothing between you and the socket</h2>
 			<p class="lede">
@@ -30,7 +30,7 @@ const fmt = (n: number) => (n < 1 ? `${Math.round(n * 1000)}ms` : `${n}s`);
 		</p>
 		</div>
 
-		<div class="chart panel reveal">
+		<div class="chart panel">
 			{bars.map((b) => (
 				<div class="bar">
 					<div class="bar-label mono">{b.label}</div>
@@ -52,7 +52,7 @@ const fmt = (n: number) => (n < 1 ? `${Math.round(n * 1000)}ms` : `${n}s`);
 			</div>
 		</div>
 
-		<ul class="gains reveal">
+		<ul class="gains">
 			<li>
 				<Icon icon={PlugsIcon} size={16} />
 				<h3>No agent to install</h3>

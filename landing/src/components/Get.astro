@@ -23,7 +23,7 @@ const builds = [
 
 <section class="section" id="get">
 	<div class="wrap">
-		<div class="section-head reveal">
+		<div class="section-head">
 			<p class="kicker">Free to use</p>
 			<h2 class="display">Get QueryFlow Studio</h2>
 			<p class="lede">
@@ -32,7 +32,7 @@ const builds = [
 		</p>
 		</div>
 
-		<ul class="builds panel reveal" id="builds">
+		<ul class="builds panel" id="builds">
 			{builds.map((b) => (
 				<li class="build" data-match={b.match} data-platform={b.platform}>
 					<span class="os-mark"><Icon icon={b.icon} size={20} /></span>
@@ -49,7 +49,7 @@ const builds = [
 			))}
 		</ul>
 
-		<div class="tail reveal">
+		<div class="tail">
 			<a class="src" href={releases}>
 				<Icon icon={GithubLogoIcon} size={15} />
 				<span id="release-line">All releases and notes</span>

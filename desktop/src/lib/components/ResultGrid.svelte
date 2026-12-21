@@ -45,6 +45,24 @@
 	// read-only rather than pretending an edit could be saved.
 	let editable = $derived(!!onedit && keyColumns.length > 0);
 
+	// Rows are added as the grid is scrolled: 1,000 rows of a wide table is
+	// tens of thousands of cells, and building them all at once stalls the app.
+	// ponytail: rows stay once added; recycle them if deep scrolling gets heavy.
+	const CHUNK = 200;
+	let visible = $state(CHUNK);
+
+	$effect.pre(() => {
+		result;
+		visible = CHUNK;
+	});
+
+	function grow(event: Event) {
+		const el = event.currentTarget as HTMLElement;
+		if (visible < (result?.rows.length ?? 0) && el.scrollHeight - el.scrollTop - el.clientHeight < 1000) {
+			visible += CHUNK;
+		}
+	}
+
 	function pending(row: number, column: string): string | null | undefined {
 		return edits[row]?.[column];
 	}
@@ -91,7 +109,7 @@
 </script>
 
 <section>
-	<div class="body">
+	<div class="body" onscroll={grow}>
 		{#if error}
 			<div class="error">
 				<div class="code">{error.code}</div>
@@ -124,7 +142,7 @@
 		{:else if result.columns.length === 0}
 			<div class="affected">
 				<span class="glyph done"><Icon icon={CheckCircleIcon} size="24" /></span>
-				<span class="figure">{result.rowsAffected}</span>
+				<span class="figure">{result.rowsAffected.toLocaleString()}</span>
 				<span class="unit">{result.rowsAffected === 1 ? 'row affected' : 'rows affected'}</span>
 			</div>
 		{:else if result.rows.length === 0}
@@ -138,7 +156,8 @@
 				<thead>
 					<tr>
 						<th class="ordinal"></th>
-						{#each result.columns as column (column.name)}
+						<!-- Keyed by position: `select a.id, b.id` returns two columns named id. -->
+						{#each result.columns as column, c (c)}
 							<th class:sorted={sortBy === column.name}>
 								{#if onsort}
 									<button class="sort" onclick={() => onsort?.(column.name)}>
@@ -168,7 +187,7 @@
 					</tr>
 				</thead>
 				<tbody>
-					{#each result.rows as row, i (i)}
+					{#each result.rows.slice(0, visible) as row, i (i)}
 						<tr class:changed={edits[i] !== undefined}>
 							<td class="ordinal">{i + 1}</td>
 							{#each row as value, j (j)}

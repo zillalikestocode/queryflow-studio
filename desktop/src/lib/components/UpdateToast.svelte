@@ -41,6 +41,15 @@
 		border: 1px solid var(--rule-strong);
 		border-radius: var(--radius);
 		box-shadow: var(--shadow-pop);
+		transform-origin: bottom right;
+		transition: opacity 200ms var(--ease-out), scale 200ms var(--ease-out);
+	}
+
+	@starting-style {
+		.toast {
+			opacity: 0;
+			scale: 0.97;
+		}
 	}
 
 	.lines {

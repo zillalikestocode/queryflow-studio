@@ -108,7 +108,10 @@ export function worstFixture(mode: DataMode, method: string, params: Record<stri
 		case 'fetch_rows':
 			if (mode === 'worst') {
 				if (/fail/i.test(String(params.sql ?? ''))) throw { code: 'query_failed', message: `column "billing_contact_email_address_as_entered_at_checkout_unverified" of relation "${LONG}" does not exist`, details: { sqlstate: '42703', hint: 'Perhaps you meant to reference the column "billing_contact_email".' } };
-				return result(worstTables[0].columns, person);
+				// An unaliased join repeats a column name, which a table never does.
+				return method === 'execute'
+					? result([...worstTables[0].columns, col('id', 'uuid', 8)], person.map((row) => [...row, row[0]]))
+					: result(worstTables[0].columns, person);
 			}
 			if (mode === 'empty') return result(demo.tables[0].columns, [], { truncated: false, durationMs: 1 });
 			if (mode === 'one') return result(table.columns, [[1]], { truncated: false, durationMs: 1 });
