@@ -3,8 +3,7 @@
 Please do not report vulnerabilities in public issues.
 
 Report them privately through GitHub: **Security → Report a vulnerability** on
-this repository. If you cannot use that, email hello@queryflow.studio with
-"security" in the subject.
+this repository.
 
 Include what you found, how to reproduce it, and what an attacker could do
 with it. You will get an acknowledgement within a few days. Please give us a

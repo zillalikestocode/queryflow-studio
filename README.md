@@ -10,7 +10,7 @@ directly; there is no QueryFlow server in that path. Only the AI features call
 out, straight to the provider you choose, and they send the schema context the
 feature needs, never your rows unless you ask.
 
-Download builds from [queryflow.studio](https://queryflow.studio) or the
+Download builds from [queryflow.emmanuelngoka.com](https://queryflow.emmanuelngoka.com) or the
 [releases page](https://github.com/zillalikestocode/queryflow-releases/releases).
 
 ## How it fits together
@@ -18,7 +18,7 @@ Download builds from [queryflow.studio](https://queryflow.studio) or the
 ```
 desktop/   Tauri 2 shell + SvelteKit UI (static, no server)
 core/      Go sidecar: database drivers, sessions, saved connections, history
-landing/   queryflow.studio, an Astro static site
+landing/   queryflow.emmanuelngoka.com, an Astro static site
 ```
 
 The Tauri shell starts `queryflow-core` as a sidecar process and talks to it
