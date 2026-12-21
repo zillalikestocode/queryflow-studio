@@ -298,6 +298,12 @@ body.resizing * {
   cursor: col-resize !important;
 }
 
+body.resizing-y,
+body.resizing-y * {
+  user-select: none !important;
+  cursor: row-resize !important;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

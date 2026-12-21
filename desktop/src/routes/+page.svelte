@@ -1,5 +1,5 @@
 <script lang="ts">
-	import QueryEditor from '$lib/components/QueryEditor.svelte';
+	import QueryEditor, { DEFAULT_HEIGHT as EDITOR_HEIGHT } from '$lib/components/QueryEditor.svelte';
 	import ResultGrid from '$lib/components/ResultGrid.svelte';
 	import AskPanel from '$lib/components/AskPanel.svelte';
 	import SignInDialog from '$lib/components/SignInDialog.svelte';
@@ -49,6 +49,7 @@
 
 	let sidebarOpen = $state(true);
 	let sidebarWidth = $state(320);
+	let editorHeight = $state(EDITOR_HEIGHT);
 
 	// Manual commit is a session-wide setting, not a per-tab one: every query
 	// tab shares the session's single pinned connection, so there is only ever
@@ -61,6 +62,7 @@
 	if (typeof localStorage !== 'undefined') {
 		sidebarOpen = localStorage.getItem('sidebar.open') !== 'false';
 		sidebarWidth = Number(localStorage.getItem('sidebar.width')) || 320;
+		editorHeight = Number(localStorage.getItem('editor.height')) || EDITOR_HEIGHT;
 		manualCommit = localStorage.getItem('query.manualCommit') === 'true';
 	}
 
@@ -84,6 +86,7 @@
 	$effect(() => {
 		localStorage.setItem('sidebar.open', String(sidebarOpen));
 		localStorage.setItem('sidebar.width', String(sidebarWidth));
+		localStorage.setItem('editor.height', String(editorHeight));
 		localStorage.setItem('query.manualCommit', String(manualCommit));
 	});
 
@@ -949,6 +952,7 @@
 		{#if active.kind === 'query'}
 			<QueryEditor
 				bind:sql={active.sql}
+				bind:height={editorHeight}
 				running={active.running}
 				connected={!!session}
 				onrun={run}
