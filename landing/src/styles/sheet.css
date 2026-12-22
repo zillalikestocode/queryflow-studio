@@ -133,6 +133,22 @@ a {
 	text-decoration: none;
 }
 
+/* A link inside running text. */
+.link {
+	color: var(--accent);
+	text-decoration: underline;
+	text-underline-offset: 3px;
+}
+
+.link:hover {
+	color: var(--ink-bright);
+}
+
+/* --accent is too close to the green to read on it. */
+.get .top .link {
+	color: inherit;
+}
+
 button {
 	font: inherit;
 	color: inherit;

@@ -1,5 +1,6 @@
 ---
 import Icon from './Icon.astro';
+import { SOURCE } from '../lib/release';
 import AppleLogoIcon from '@phosphor-icons/core/regular/apple-logo.svg';
 import WindowsLogoIcon from '@phosphor-icons/core/regular/windows-logo.svg';
 import LinuxLogoIcon from '@phosphor-icons/core/regular/linux-logo.svg';
@@ -27,7 +28,7 @@ const builds = [
 		<div class="top">
 			<h2 class="display">Get QueryFlow Studio</h2>
 			<p>
-			Free and open source, with no account. Add your own OpenAI or OpenRouter key to turn on
+			Free and <a class="link" href={SOURCE}>open source on GitHub</a>, with no account. Add your own OpenAI or OpenRouter key to turn on
 			the AI features. Nothing about your databases changes either way.
 		</p>
 		</div>

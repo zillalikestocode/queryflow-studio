@@ -5,11 +5,12 @@ import Speed from '../components/Speed.astro';
 import Boundary from '../components/Boundary.astro';
 import Ask from '../components/Ask.astro';
 import Get from '../components/Get.astro';
+import { SOURCE } from '../lib/release';
 ---
 
 <Shell
 	title="QueryFlow Studio — the Postgres client you can ask questions"
-	description="Native, offline-first Postgres client for macOS, Windows and Linux. Ask for a query in plain English, have any statement explained, get a table described column by column — and see exactly what leaves your machine before it does."
+	description="Open-source, native, offline-first Postgres client for macOS, Windows and Linux. Ask for a query in plain English, have any statement explained, get a table described column by column — and see exactly what leaves your machine before it does."
 >
 	<Hero />
 
@@ -23,7 +24,10 @@ import Get from '../components/Get.astro';
 	<footer>
 		<div class="foot-in">
 			<span>QueryFlow Studio</span>
-			<span class="dim">A Postgres client with AI, built in Go and Rust</span>
+			<span class="dim">
+				A Postgres client with AI, built in Go and Rust. Open source under Apache 2.0:{' '}
+				<a class="link" href={SOURCE}>view the code on GitHub</a>
+			</span>
 		</div>
 	</footer>
 </Shell>

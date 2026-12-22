@@ -3,6 +3,9 @@
 // with no release the static links stand, and an unknown platform leaves
 // the hero on its macOS default.
 
+// The code itself; builds are published from a separate repo (below).
+export const SOURCE = 'https://github.com/zillalikestocode/queryflow-studio';
+
 export const RELEASES = 'https://github.com/zillalikestocode/queryflow-releases/releases/latest';
 
 export type Asset = { name: string; browser_download_url: string; size: number };

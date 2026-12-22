@@ -1,6 +1,7 @@
 ---
 import Icon from './Icon.astro';
 import Mark from './Mark.astro';
+import { SOURCE } from '../lib/release';
 import AppleLogoIcon from '@phosphor-icons/core/regular/apple-logo.svg';
 import WindowsLogoIcon from '@phosphor-icons/core/regular/windows-logo.svg';
 import LinuxLogoIcon from '@phosphor-icons/core/regular/linux-logo.svg';
@@ -62,6 +63,7 @@ const rows = [
 				<a href="#speed">Speed</a>
 				<a href="#boundary">Privacy</a>
 				<a href="#ask">AI</a>
+				<a href={SOURCE}>GitHub</a>
 				<a class="btn small" href="#get">Download</a>
 			</div>
 		</div>
@@ -94,7 +96,7 @@ const rows = [
 			<a class="btn" href="#get">All downloads</a>
 		</div>
 
-		<p class="fine">Free, no account needed.</p>
+		<p class="fine">Free and <a class="link" href={SOURCE}>open source on GitHub</a>. No account needed.</p>
 
 		<!-- Mac-only: the build isn't notarized, so Gatekeeper quarantines it on
 		     first launch. Shown unconditionally at build time, then hidden by
