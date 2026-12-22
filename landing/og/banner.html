@@ -1,0 +1,101 @@
+<!doctype html>
+<!--
+  The link preview (og:image), 1200×630. Same tokens as src/styles/sheet.css,
+  and the hero's selection frozen at its end state, so a shared link looks
+  like the page it opens.
+
+  Regenerate after editing (from landing/):
+    "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" --headless \
+      --hide-scrollbars --force-device-scale-factor=1 --window-size=1200,630 \
+      --virtual-time-budget=3000 --screenshot=public/og.png og/banner.html
+  The time budget lets the fonts load before the shot is taken.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<style>
+	@font-face { font-family: Figtree; font-weight: 300 900; src: url(../node_modules/@fontsource-variable/figtree/files/figtree-latin-wght-normal.woff2); }
+	@font-face { font-family: Franklin; font-weight: 100 900; src: url(../node_modules/@fontsource-variable/libre-franklin/files/libre-franklin-latin-wght-normal.woff2); }
+	@font-face { font-family: Geist Mono; font-weight: 100 900; src: url(../node_modules/@fontsource-variable/geist-mono/files/geist-mono-latin-wght-normal.woff2); }
+
+	:root {
+		--void: #181715; --window: #1c1b19; --rule: rgb(255 255 255 / 9%);
+		--ink: #d9d6d1; --ink-bright: #f5f4f1; --ink-dim: #b0aca5; --ink-faint: #9a968e;
+		--card: #0f6b4b; --accent: #86dcb6; --accent-tint: rgb(63 224 160 / 26%); --caret: #3fe0a0;
+		--t-text: #9fc98a; --t-number: #ec8573; --t-date: #dd8fc4; --t-struct: #7fb3d5; --t-null: #8f8b84;
+		--speckle: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='s' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.72' numOctaves='2' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 .97 0 0 0 0 .92 5 0 0 0 -3.3'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23s)' opacity='.2'/%3E%3C/svg%3E");
+	}
+	* { box-sizing: border-box; margin: 0; }
+	html, body { width: 1200px; height: 630px; overflow: hidden; }
+	body {
+		position: relative;
+		background: var(--speckle) var(--void);
+		color: var(--ink);
+		font: 400 20px/28px Franklin, sans-serif;
+	}
+
+	/* Text lives in the left 60%, inside 64px margins, so the centre crops some
+	   apps make still keep the brand and the whole headline. */
+	.copy { position: absolute; left: 64px; top: 56px; width: 660px; }
+	.brand { display: flex; align-items: center; gap: 12px; font-weight: 600; font-size: 22px; color: var(--ink-bright); }
+	.kicker { margin-top: 64px; font-size: 15px; font-weight: 500; line-height: 20px; letter-spacing: 0.167em; text-transform: uppercase; color: var(--accent); }
+	h1 { margin-top: 28px; font: 800 76px/1 Figtree, sans-serif; letter-spacing: 0.01em; color: var(--ink-bright); }
+
+	.sel { position: relative; display: inline-block; padding: 0 10px; white-space: nowrap; isolation: isolate; }
+	.sel::before { content: ''; position: absolute; inset: 0; z-index: -1; background: var(--accent-tint); border-radius: 14px 0 0 14px; }
+	.sel::after { content: ''; position: absolute; top: 0; bottom: 0; right: -5px; width: 5px; background: var(--caret); border-radius: 0 0 5px 5px; }
+	.flag { position: absolute; bottom: 100%; left: calc(100% + 5px); padding: 2px 10px; font: 500 18px/26px Franklin, sans-serif; letter-spacing: 0; color: var(--void); background: var(--caret); border-radius: 9px 9px 9px 0; }
+
+	.foot { position: absolute; left: 64px; bottom: 52px; display: flex; gap: 20px; align-items: baseline; }
+	.url { font: 500 20px/28px 'Geist Mono', monospace; color: var(--ink-bright); }
+	.meta { color: var(--ink-faint); font-size: 18px; }
+
+	/* The lead card bleeds off the right and bottom edges, as the product
+	   bands do on the page, with a result window sitting in it. */
+	.card { position: absolute; left: 740px; top: 150px; width: 560px; height: 560px; background: var(--card); border-radius: 32px; }
+	.win { position: absolute; left: 40px; top: 40px; background: var(--window); border-radius: 16px; overflow: hidden; box-shadow: 0 1px 1px rgb(0 0 0 / 30%), 0 16px 96px rgb(0 0 0 / 50%); }
+	.chrome { display: flex; align-items: center; gap: 8px; height: 44px; padding: 0 16px; border-bottom: 1px solid var(--rule); font-size: 15px; color: var(--ink-dim); }
+	.chrome i { width: 10px; height: 10px; border-radius: 50%; background: rgb(255 255 255 / 14%); }
+	.chrome b { margin-left: 10px; font-weight: 500; color: var(--ink-bright); }
+	.chrome .live { margin-left: 4px; font: 500 13px 'Geist Mono', monospace; color: var(--caret); }
+	table { border-collapse: collapse; font: 400 15px/20px 'Geist Mono', monospace; white-space: nowrap; }
+	th { text-align: left; font-weight: 500; color: var(--ink-dim); }
+	th small { display: block; font-weight: 400; font-size: 12px; color: var(--ink-faint); }
+	th, td { padding: 10px 16px; border-bottom: 1px solid var(--rule); }
+	.s { color: var(--t-text); } .n { color: var(--t-number); text-align: right; } .d { color: var(--t-date); } .null { color: var(--t-null); font-style: italic; }
+	tr.on td { background: var(--accent-tint); }
+</style>
+</head>
+<body>
+	<div class="copy">
+		<div class="brand">
+			<svg width="28" height="28" viewBox="0 0 24 24"><path d="M2 2H22V22H2Z M7 7H17V17H7Z M13 13H17V17H13Z" fill="#3fe0a0" fill-rule="evenodd" /></svg>
+			QueryFlow Studio
+		</div>
+		<p class="kicker">A Postgres client with AI</p>
+		<h1>The database client you can <span class="sel">ask questions<span class="flag">You</span></span></h1>
+	</div>
+
+	<div class="foot">
+		<span class="url">queryflow.emmanuelngoka.com</span>
+		<span class="meta">Free and open source</span>
+	</div>
+
+	<div class="card">
+		<div class="win">
+			<div class="chrome"><i></i><i></i><i></i><b>customers</b><span class="live">● local</span></div>
+			<table>
+				<tr><th>email<small>varchar</small></th><th>orders<small>int8</small></th><th>spend<small>numeric</small></th></tr>
+				<tr><td class="s">ada@lovelace.dev</td><td class="n">412</td><td class="n">18,940.20</td></tr>
+				<tr class="on"><td class="s">grace@hopper.mil</td><td class="n">388</td><td class="n">17,210.00</td></tr>
+				<tr><td class="s">katherine@nasa.gov</td><td class="n">305</td><td class="n">12,880.75</td></tr>
+				<tr><td class="s">joan@bletchley.uk</td><td class="n">291</td><td class="n">11,405.10</td></tr>
+				<tr><td class="s">annie@easley.gov</td><td class="n">240</td><td class="n">9,988.40</td></tr>
+				<tr><td class="s">mary@jackson.gov</td><td class="n">198</td><td class="n">8,120.05</td></tr>
+				<tr><td class="s">dorothy@vaughan.gov</td><td class="n">176</td><td class="n">7,455.90</td></tr>
+				<tr><td class="s">evelyn@boyd.edu</td><td class="n">143</td><td class="n">6,201.35</td></tr>
+			</table>
+		</div>
+	</div>
+</body>
+</html>
